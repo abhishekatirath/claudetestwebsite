@@ -35,6 +35,7 @@ export default defineConfig(({ mode }) => {
       environment: 'jsdom',
       setupFiles: ['./src/test/setup.ts'],
       css: false,
+      testTimeout: 20_000,
     },
   }
 })

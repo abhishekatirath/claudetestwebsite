@@ -1,7 +1,10 @@
 import '@testing-library/jest-dom/vitest'
-import { cleanup } from '@testing-library/react'
+import { cleanup, configure } from '@testing-library/react'
 import { afterEach, vi } from 'vitest'
 import { setSession } from '@/lib/auth/session'
+
+// Slower PCs need longer than the 1 s default for lazy pages to appear.
+configure({ asyncUtilTimeout: 5000 })
 
 afterEach(() => {
   cleanup()
