@@ -1,11 +1,56 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/space-grotesk';
 
-/* Temporary tokens; the full design system arrives on Day 7. */
+/*
+ * Engineering Quest design tokens. See docs/07-design-system.md.
+ * Use these names in components (bg-brand-700, text-ink-muted, …) rather than
+ * raw Tailwind palette colours, so the look can change in one place.
+ */
 @theme {
-  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
-  --color-brand-600: #1f5fa8;
-  --color-brand-700: #184b86;
-  --color-accent-500: #e07a2e;
+  /* Type */
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Space Grotesk Variable', 'Inter Variable', ui-sans-serif, sans-serif;
+
+  /* Brand: deep engineering blue (academic, trustworthy) */
+  --color-brand-50: #eef4ff;
+  --color-brand-100: #dbe7fe;
+  --color-brand-200: #bcd3fd;
+  --color-brand-500: #3d6fd8;
+  --color-brand-600: #2554c0;
+  --color-brand-700: #1d439c;
+  --color-brand-800: #1a3878;
+  --color-brand-900: #142a58;
+
+  /* Game accent: XP, levels and rewards (amber) */
+  --color-xp-100: #fff2d6;
+  --color-xp-400: #f8b73a;
+  --color-xp-500: #ec9a0e;
+  --color-xp-700: #a35f05;
+
+  /* Feedback */
+  --color-success-50: #ecfdf3;
+  --color-success-600: #138a4a;
+  --color-success-700: #0e6b3a;
+  --color-danger-50: #fef2f2;
+  --color-danger-600: #c62828;
+  --color-danger-700: #a11d1d;
+  --color-warning-50: #fffbeb;
+  --color-warning-700: #92580a;
+
+  /* Neutrals: ink (text), line (borders), surface (backgrounds) */
+  --color-ink: #0f172a;
+  --color-ink-muted: #475569;
+  --color-ink-subtle: #64748b;
+  --color-line: #e2e8f0;
+  --color-line-strong: #cbd5e1;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f6f8fb;
+  --color-surface-sunken: #eef2f7;
+
+  /* Shape */
+  --radius-card: 0.875rem;
+  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.06), 0 1px 3px rgb(15 23 42 / 0.04);
 }
 
 html {
@@ -13,5 +58,26 @@ html {
 }
 
 body {
-  @apply bg-slate-50 text-slate-900 antialiased;
+  @apply bg-surface-muted font-sans text-ink antialiased;
+}
+
+h1,
+h2,
+h3 {
+  @apply font-display tracking-tight;
+}
+
+/* Visible keyboard focus everywhere, never removed. */
+:focus-visible {
+  outline: 2px solid var(--color-brand-600);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

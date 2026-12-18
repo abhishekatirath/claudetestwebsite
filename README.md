@@ -9,7 +9,7 @@ question formats.
 
 ## Status
 
-Day 6 of 90 complete: Go API and React web app connected; design system next. See
+Day 7 of 90 complete: Go API, React web app, design system and navigation in place; database schema next. See
 [PROJECT_PROGRESS.md](PROJECT_PROGRESS.md).
 
 ## Documents
@@ -22,6 +22,7 @@ Day 6 of 90 complete: Go API and React web app connected; design system next. Se
 | [docs/04-decisions-for-approval.md](docs/04-decisions-for-approval.md) | Decisions waiting for product-owner approval |
 | [docs/05-user-journeys.md](docs/05-user-journeys.md) | Student and staff journeys mapped to screens and APIs |
 | [docs/06-application-modules.md](docs/06-application-modules.md) | Backend and frontend modules, routes, permissions |
+| [docs/07-design-system.md](docs/07-design-system.md) | Colours, type, components, navigation (live at `/design`) |
 
 ## Planned stack
 

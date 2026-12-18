@@ -1,10 +1,20 @@
 # PROJECT_PROGRESS — Engineering Quest
 
-**Days complete: 6 of 90 · Days remaining: 84** · Current: Day 6 done, waiting for approval to start Day 7.
+**Days complete: 7 of 90 · Days remaining: 83** · Current: Day 7 done (Days 1–7 phase complete), waiting for approval to start Day 8.
 
 Status key: ✅ done · ⏳ in progress · ⬜ not started · ⚠️ blocked
 
 ## Day log
+
+### Day 7 — Establish design system and navigation ✅
+
+- Design tokens in `frontend/src/styles/index.css` (brand blue, XP amber, success/danger/warning, ink/line/surface neutrals); Inter + Space Grotesk bundled locally.
+- Components: Button, Card, Badge, ProgressBar, Alert, TextField, EmptyState, Skeleton, Spinner, XPBar, StatTile, PageHeader.
+- Layouts: PublicLayout (top bar + footer), AppLayout (desktop sidebar, phone bottom tab bar, level/XP/streak top bar), AdminLayout (dark sidebar / phone tab row). Skip link and `#main` on every page.
+- Routes for every planned screen (student, admin, auth) with "scheduled for Day N" placeholders; living style guide at `/design`.
+- Docs: `docs/07-design-system.md`.
+- Tests: 25 frontend tests pass (components, accessible progress/labels, nav active state, mobile bar ≤ 5 items, skip link, one h1 per page); lint with 0 warnings, type check, build. Screenshots checked at 1280px and 390px with no horizontal overflow.
+- Next: Day 8, design database schema.
 
 ### Day 6 — Create React frontend and API connection ✅
 
@@ -78,7 +88,7 @@ Status key: ✅ done · ⏳ in progress · ⬜ not started · ⚠️ blocked
 | 4 | Install and configure Go, Node, PostgreSQL and tools | ✅ |
 | 5 | Create Go backend and health-check endpoint | ✅ |
 | 6 | Create React frontend and API connection | ✅ |
-| 7 | Establish design system and navigation | ⬜ |
+| 7 | Establish design system and navigation | ✅ |
 
 ### Days 8–14: Database and backend
 
