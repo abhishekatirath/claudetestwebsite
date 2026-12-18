@@ -23,6 +23,7 @@ Day 10 of 90 complete: database schema, sign-up/login and the exam catalogue API
 | [docs/05-user-journeys.md](docs/05-user-journeys.md) | Student and staff journeys mapped to screens and APIs |
 | [docs/06-application-modules.md](docs/06-application-modules.md) | Backend and frontend modules, routes, permissions |
 | [docs/07-design-system.md](docs/07-design-system.md) | Colours, type, components, navigation (live at `/design`) |
+| [docs/08-game-world-and-adaptive-learning.md](docs/08-game-world-and-adaptive-learning.md) | 3D game world, adaptive difficulty and AI plan (proposal) |
 
 ## Planned stack
 
@@ -70,5 +71,5 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for branch and commit rules.
 ## Content policy
 
 All technical lessons and questions must be reviewed by a qualified Civil
-Engineering expert before publication. Practice questions written by the team
+Engineering expert (Abhilasha) before publication. Practice questions written by the team
 are never presented as official previous-year GATE questions.

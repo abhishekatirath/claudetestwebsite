@@ -6,6 +6,13 @@ Status key: ✅ done · ⏳ in progress · ⬜ not started · ⚠️ blocked
 
 ## Day log
 
+### Product-owner decisions (18 Dec 2026, after Day 10)
+
+- D-08: **Abhilasha** is the subject expert who reviews all technical content before publication.
+- D-15: Diploma is not offered for GATE CE; it will be used for SSC JE-type exams later (matches the Day 8 seed).
+- D-16: Vision: a 3D explorable game world (original, genre-inspired only) with adaptive difficulty, memory aids for concepts/formulas/graphs/theories, and interview preparation. Plan in `docs/08-game-world-and-adaptive-learning.md`.
+- D-17 (open): how the 3D world and AI fit the 90-day schedule. Day 11 waits for this choice.
+
 ### Day 10 — Implement exam APIs ✅
 
 - Public catalogue (no login, needed for onboarding): `GET /api/v1/education-levels`, `/exams` (`?include=coming-soon`), `/exams/{slug}` with levels, tracks and syllabus, plus `/levels`, `/tracks`, `/syllabus`. Inactive exams return 404.
