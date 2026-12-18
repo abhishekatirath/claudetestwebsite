@@ -1,0 +1,10 @@
+openapi: 3.0.3
+info:
+  title: Engineering Quest API
+  version: 0.1.0
+  description: >
+    REST API for Engineering Quest. Endpoints are added day by day; see
+    docs/02-system-architecture.md for the planned outline.
+servers:
+  - url: http://localhost:8080/api/v1
+paths: {}
