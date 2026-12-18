@@ -11,19 +11,22 @@ export function Label({
   bg = 'rgba(15,23,42,0.82)',
   color = '#ffffff',
   height = 0.7,
+  max = 34,
 }: {
   text: string
   position: [number, number, number]
   bg?: string
   color?: string
   height?: number
+  /** Longer text is cut with an ellipsis. */
+  max?: number
 }) {
   const { texture, aspect } = useMemo(() => {
     const scale = 2
     const font = `600 ${28 * scale}px Inter, system-ui, sans-serif`
     const c = document.createElement('canvas')
     const ctx = c.getContext('2d')
-    const label = text.length > 34 ? `${text.slice(0, 33)}…` : text
+    const label = text.length > max ? `${text.slice(0, max - 1)}…` : text
     if (!ctx) return { texture: null, aspect: 1 }
     ctx.font = font
     const w = Math.ceil(ctx.measureText(label).width) + 32 * scale
@@ -43,7 +46,7 @@ export function Label({
     t.colorSpace = THREE.SRGBColorSpace
     t.anisotropy = 4
     return { texture: t, aspect: w / h }
-  }, [text, bg, color])
+  }, [text, bg, color, max])
   useEffect(() => () => texture?.dispose(), [texture])
   if (!texture) return null
   return (

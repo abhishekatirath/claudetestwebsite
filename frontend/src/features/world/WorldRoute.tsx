@@ -11,6 +11,8 @@ import { layoutWorld, type BossGate, type Place, type Region } from './layout'
 import { hasWebGL, loadPos, prefersReducedMotion, savePos } from './webgl'
 import { World2D } from './World2D'
 import { WorldControls } from './controls'
+import { EmotionDirector, expressionFor, takeTestResult, type Mood, type WorldEvent } from './emotions'
+import { haptic } from '@/lib/haptics'
 
 // three.js is only downloaded when the 3D world is opened.
 const WorldScene = lazy(() => import('./WorldScene'))
@@ -35,6 +37,54 @@ export function WorldRoute() {
   const beaten = useMemo(() => new Set(bosses.data?.items.map((b) => b.chapterId)), [bosses.data])
   const [controls] = useState(() => new WorldControls())
   const placed = useRef(false)
+  // Back from a test: Oscar celebrates or encourages.
+  const [backFromTest] = useState(() => takeTestResult())
+  const [director] = useState(() => {
+    const d = new EmotionDirector()
+    if (backFromTest !== null) d.react({ kind: 'testResult', passed: backFromTest }, Date.now())
+    return d
+  })
+  const [mood, setMood] = useState<Mood>(() => ({ ...director.mood }))
+  const streak = progress.data?.currentStreak ?? 0
+
+  // Oscar reacts to what happens in the world, with a matching vibration.
+  const react = useCallback(
+    (ev: WorldEvent) => {
+      setMood({ ...director.react(ev, Date.now()) })
+      if (ev.kind === 'enterRegion') haptic('enter')
+      else if (ev.kind === 'nearPlace' || ev.kind === 'nearBoss') haptic('tap')
+      else if (ev.kind === 'blocked') haptic('bump')
+      else if (ev.kind === 'testResult') haptic(ev.passed ? 'victory' : 'error')
+    },
+    [director],
+  )
+  useEffect(() => {
+    if (backFromTest !== null) haptic(backFromTest ? 'victory' : 'error')
+  }, [backFromTest])
+  // Moods wear off after a few seconds; long idle makes Oscar sleepy.
+  useEffect(() => {
+    const id = setInterval(() => {
+      const m = director.tick(Date.now(), streak, controls.movedAt)
+      setMood((cur) => (cur.emotion === m.emotion && cur.line === m.line ? cur : { ...m }))
+    }, 700)
+    return () => clearInterval(id)
+  }, [director, streak, controls])
+  const onNear = useCallback(
+    (spot: Place | BossGate | null) => {
+      setNear(spot)
+      if (!spot) react({ kind: 'leaveSpot' })
+      else if (spot.kind === 'boss') react({ kind: 'nearBoss', beaten: beaten.has(spot.chapter.id) })
+      else react({ kind: 'nearPlace', name: spot.topic.name, mastery: spot.topic.mastery ?? 0 })
+    },
+    [react, beaten],
+  )
+  const onRegion = useCallback(
+    (r: Region | null) => {
+      setRegion(r)
+      if (r && !r.locked) react({ kind: 'enterRegion', name: r.chapter.name, mastery: r.chapter.mastery ?? 0 })
+    },
+    [react],
+  )
 
   // Put Oscar at the last position (or the start) once the world is known.
   useEffect(() => {
@@ -81,7 +131,8 @@ export function WorldRoute() {
 
   const onBlocked = useCallback(() => {
     setNotice('That region is still locked. Raise your mastery in the region before it to open the gate.')
-  }, [])
+    react({ kind: 'blocked' })
+  }, [react])
   useEffect(() => {
     if (!notice) return
     const t = setTimeout(() => setNotice(null), 4000)
@@ -118,6 +169,11 @@ export function WorldRoute() {
       {p && (
         <span className="inline-flex items-center gap-1 rounded-full bg-surface/95 px-3 py-1.5 shadow ring-1 ring-line">
           <Flame className="h-4 w-4 text-danger-600" aria-hidden="true" /> {p.currentStreak}-day streak
+        </span>
+      )}
+      {view === '3d' && (
+        <span className="inline-flex items-center gap-1 rounded-full bg-surface/95 px-3 py-1.5 shadow ring-1 ring-line">
+          <span aria-hidden="true">{expressionFor(mood.emotion).emoji}</span> Oscar: {expressionFor(mood.emotion).label}
         </span>
       )}
       <Link to="/app/missions" className="inline-flex items-center gap-1 rounded-full bg-surface/95 px-3 py-1.5 shadow ring-1 ring-line hover:bg-surface-sunken">
@@ -172,6 +228,9 @@ export function WorldRoute() {
 
   return (
     <div className="relative h-[calc(100dvh-8.5rem)] min-h-[420px] overflow-hidden bg-[#cfe6fb] lg:h-[calc(100dvh-4rem)]">
+      <p className="sr-only" aria-live="polite">
+        {mood.line ? `Oscar says: ${mood.line}` : ''}
+      </p>
       <p className="sr-only">
         3D world. Move Oscar with W A S D or the arrow keys, or tap the ground. Press E near a place to enter. Screen reader users can switch to the list view.
       </p>
@@ -187,9 +246,12 @@ export function WorldRoute() {
           controls={controls}
           beaten={beaten}
           reducedMotion={reducedMotion}
-          onNear={setNear}
-          onRegion={setRegion}
+          onNear={onNear}
+          onRegion={onRegion}
           onBlocked={onBlocked}
+          mood={mood}
+          regionId={region?.chapter.id ?? null}
+          nearId={near?.id ?? null}
         />
       </Suspense>
 

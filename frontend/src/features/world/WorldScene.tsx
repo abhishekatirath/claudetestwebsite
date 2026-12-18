@@ -3,6 +3,8 @@ import { useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { nearestSpot, regionAt, type BossGate, type Place, type Region, type Vec, type WorldLayout } from './layout'
 import type { WorldControls } from './controls'
+import { Character } from './Character'
+import { bossEmotion, mentorEmotion, type Mood } from './emotions'
 import { Label } from './Label'
 
 type Props = {
@@ -13,6 +15,11 @@ type Props = {
   onNear: (spot: Place | BossGate | null) => void
   onRegion: (r: Region | null) => void
   onBlocked: () => void
+  /** Oscar's current emotion and speech line. */
+  mood: Mood
+  /** Region Oscar is in and the spot Oscar is next to (for the other characters' moods). */
+  regionId: string | null
+  nearId: string | null
 }
 
 /**
@@ -34,7 +41,15 @@ export default function WorldScene(props: Props) {
       <directionalLight position={[10, 20, 8]} intensity={1.3} />
       <Ground layout={props.layout} controls={props.controls} />
       {props.layout.regions.map((r) => (
-        <RegionMesh key={r.chapter.id} region={r} beaten={props.beaten.has(r.chapter.id)} controls={props.controls} />
+        <RegionMesh
+          key={r.chapter.id}
+          region={r}
+          beaten={props.beaten.has(r.chapter.id)}
+          controls={props.controls}
+          oscarHere={props.regionId === r.chapter.id}
+          bossNear={props.nearId === r.boss.id}
+          reducedMotion={props.reducedMotion}
+        />
       ))}
       <Paths layout={props.layout} />
       <Oscar {...props} />
@@ -80,7 +95,9 @@ function Paths({ layout }: { layout: WorldLayout }) {
 
 const masteryColor = (m: number) => new THREE.Color('#9aa4b2').lerp(new THREE.Color('#19a35b'), Math.min(1, Math.max(0, m)))
 
-function RegionMesh({ region, beaten, controls }: { region: Region; beaten: boolean; controls: WorldControls }) {
+type RegionProps = { region: Region; beaten: boolean; controls: WorldControls; oscarHere: boolean; bossNear: boolean; reducedMotion: boolean }
+
+function RegionMesh({ region, beaten, controls, oscarHere, bossNear, reducedMotion }: RegionProps) {
   const { center, radius, locked, chapter } = region
   const walkTo = (p: Vec) => (e: ThreeEvent<PointerEvent>) => {
     e.stopPropagation()
@@ -137,7 +154,26 @@ function RegionMesh({ region, beaten, controls }: { region: Region; beaten: bool
               <meshLambertMaterial color={beaten ? '#19a35b' : '#7a2e2e'} />
             </mesh>
             <Label text={beaten ? 'Boss defeated' : 'Region boss'} position={[0, 4.3, 0]} height={0.55} bg={beaten ? 'rgba(19,138,74,0.9)' : 'rgba(161,29,29,0.9)'} />
+            {/* The boss guardian stands in the gate: fierce, or dizzy once beaten. */}
+            <group position={[0, 0, 0.4]}>
+              <Character
+                emotion={bossEmotion(beaten, bossNear)}
+                palette={{ body: '#5b2130', skin: '#8e6bb8', hat: '#f1e3c4' }}
+                hat="horns"
+                reducedMotion={reducedMotion}
+                speech={bossNear && !beaten ? 'Think you are ready?' : null}
+                scale={1.15}
+              />
+            </group>
           </group>
+          {/* A site mentor greets Oscar in each open region. */}
+          <Mentor
+            pos={{ x: center.x - 2.2, z: center.z + 1.5 }}
+            controls={controls}
+            emotion={mentorEmotion(oscarHere, chapter.mastery ?? 0)}
+            reducedMotion={reducedMotion}
+            speech={oscarHere ? ((chapter.mastery ?? 0) >= 0.8 ? 'Well done here!' : 'Visit a hut to learn.') : null}
+          />
         </>
       )}
     </group>
@@ -146,7 +182,7 @@ function RegionMesh({ region, beaten, controls }: { region: Region; beaten: bool
 
 const OFFSET = new THREE.Vector3(0, 19, 15)
 
-function Oscar({ layout, controls, reducedMotion, onNear, onRegion, onBlocked }: Props) {
+function Oscar({ layout, controls, reducedMotion, onNear, onRegion, onBlocked, mood }: Props) {
   const group = useRef<THREE.Group>(null)
   const body = useRef<THREE.Group>(null)
   const { camera } = useThree()
@@ -193,40 +229,36 @@ function Oscar({ layout, controls, reducedMotion, onNear, onRegion, onBlocked }:
   return (
     <group ref={group}>
       <group ref={body}>
-        {/* Oscar: an original explorer built from simple shapes. */}
-        <mesh position={[0, 0.9, 0]}>
-          <capsuleGeometry args={[0.45, 0.8, 4, 12]} />
-          <meshLambertMaterial color="#2554c0" />
-        </mesh>
-        <mesh position={[0, 1.95, 0]}>
-          <sphereGeometry args={[0.42, 20, 16]} />
-          <meshLambertMaterial color="#f1c27d" />
-        </mesh>
-        <mesh position={[0, 2.25, 0]}>
-          <cylinderGeometry args={[0.5, 0.5, 0.15, 16]} />
-          <meshLambertMaterial color="#f2b632" />
-        </mesh>
-        <mesh position={[0, 2.38, 0]}>
-          <sphereGeometry args={[0.36, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2]} />
-          <meshLambertMaterial color="#f2b632" />
-        </mesh>
-        <mesh position={[0, 1.1, -0.5]}>
-          <boxGeometry args={[0.6, 0.7, 0.3]} />
-          <meshLambertMaterial color="#c2574a" />
-        </mesh>
-        <mesh position={[0.14, 2.0, 0.37]}>
-          <sphereGeometry args={[0.06, 8, 8]} />
-          <meshBasicMaterial color="#0f172a" />
-        </mesh>
-        <mesh position={[-0.14, 2.0, 0.37]}>
-          <sphereGeometry args={[0.06, 8, 8]} />
-          <meshBasicMaterial color="#0f172a" />
-        </mesh>
+        <Character
+          emotion={mood.emotion}
+          palette={{ body: '#2554c0', skin: '#f1c27d', hat: '#f2b632', pack: '#c2574a' }}
+          reducedMotion={reducedMotion}
+          speech={mood.line}
+        />
       </group>
-      <mesh rotation-x={-Math.PI / 2} position={[0, 0.04, 0]}>
-        <circleGeometry args={[0.6, 20]} />
-        <meshBasicMaterial color="#000000" transparent opacity={0.18} />
-      </mesh>
+    </group>
+  )
+}
+
+function Mentor({ pos, controls, emotion, reducedMotion, speech }: { pos: Vec; controls: WorldControls; emotion: Mood['emotion']; reducedMotion: boolean; speech: string | null }) {
+  const g = useRef<THREE.Group>(null)
+  // Turn to face Oscar.
+  useFrame(() => {
+    if (!g.current) return
+    const o = controls.pos
+    g.current.rotation.y = Math.atan2(o.x - pos.x, o.z - pos.z)
+  })
+  return (
+    <group ref={g} position={[pos.x, 0, pos.z]}>
+      <Character
+        emotion={emotion}
+        gesture={emotion === 'happy' ? 'wave' : undefined}
+        palette={{ body: '#2f7d4f', skin: '#c68642', hat: '#ffffff' }}
+        hat="helmet"
+        reducedMotion={reducedMotion}
+        speech={speech}
+        scale={0.95}
+      />
     </group>
   )
 }

@@ -10,6 +10,8 @@ export class WorldControls {
   joy = { x: 0, z: 0 }
   target: Vec | null = null
   pos: Vec = { x: 0, z: 0 }
+  /** When Oscar last moved (ms since epoch), for the sleepy mood. */
+  movedAt = 0
 
   place(p: Vec) {
     this.pos = p
@@ -46,6 +48,8 @@ export class WorldControls {
     const { pos, blocked } = step(layout, prev, input, dt)
     if (blocked) this.target = null
     this.pos = pos
-    return { prev, pos, blocked, moving: pos.x !== prev.x || pos.z !== prev.z }
+    const moving = pos.x !== prev.x || pos.z !== prev.z
+    if (moving) this.movedAt = Date.now()
+    return { prev, pos, blocked, moving }
   }
 }

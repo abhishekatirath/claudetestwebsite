@@ -45,6 +45,9 @@ let last = 0
 /** Vibrate for an event. Very frequent calls (like steps) are thinned out. */
 export function haptic(kind: HapticKind) {
   if (!hapticsSupported() || !hapticsEnabled()) return
+  // Browsers only allow vibration after the person has tapped the page.
+  const activation = (navigator as Navigator & { userActivation?: { hasBeenActive: boolean } }).userActivation
+  if (activation && !activation.hasBeenActive) return
   const now = Date.now()
   if (kind === 'step' && now - last < 250) return
   last = now

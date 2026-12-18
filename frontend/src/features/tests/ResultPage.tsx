@@ -1,4 +1,5 @@
 import { ChevronLeft } from 'lucide-react'
+import { useEffect } from 'react'
 import { Link, useParams } from 'react-router'
 import { Markdown } from '@/components/content/Markdown'
 import { RewardPanel } from '@/components/game/RewardPanel'
@@ -8,11 +9,21 @@ import { Alert, buttonClasses, Card, CardBody, Skeleton } from '@/components/ui'
 import { ApiError } from '@/lib/api/client'
 import { useResult } from '@/lib/api/hooks'
 import { QuestionView } from '@/features/practice/QuestionView'
+import { rememberTestResult } from '@/features/world/emotions'
+import { haptic } from '@/lib/haptics'
 
 /** Day 29: score, accuracy and a question-by-question review. */
 export function ResultPage() {
   const { attemptId } = useParams()
   const result = useResult(attemptId)
+  const data = result.data
+  // Tell the 3D world how it went, so Oscar can react, and buzz the phone.
+  useEffect(() => {
+    if (!data || data.status === 'in_progress') return
+    const passed = data.passed ?? (data.maxScore > 0 && data.score / data.maxScore >= 0.6)
+    rememberTestResult(passed)
+    haptic(passed ? 'victory' : 'error')
+  }, [data])
   if (result.isPending) {
     return (
       <PageContainer>
