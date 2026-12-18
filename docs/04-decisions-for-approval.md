@@ -25,5 +25,5 @@ I have chosen a sensible default for each. Reply "approve all" or name the ones 
 |---|---|---|---|
 | D-15 | Education levels per exam | GATE CE is offered to B.Tech/B.E., M.Tech/M.E. and graduates, **not Diploma**. Diploma will be used for SSC JE-type exams when they are added. | 18 Dec 2026 |
 | D-16 | Product vision: 3D world and adaptive AI | The game becomes a 3D explorable world (genre inspired by creature-collecting and open-world games, but entirely original names, characters and art): Oscar moves to places to learn and take tests; difficulty adapts to the student's level; it helps remember concepts, formulas, graphs and theories and prepares for interviews. See `docs/08-game-world-and-adaptive-learning.md`. | 18 Dec 2026 |
-| D-17 | Where the 3D world and AI fit in the 90 days | Proposed: build a first 3D world in Days 33–38 and the adaptive engine in Days 39–45; AI tutor and Interview Hall prototypes in the pilot; other Civil subjects move after Day 90. **Waiting for the product owner.** | — |
+| D-17 | Where the 3D world and AI fit in the 90 days | Proposed: build a first 3D world in Days 33–38 and the adaptive engine in Days 39–45; AI tutor and Interview Hall prototypes in the pilot; other Civil subjects move after Day 90. **Chosen: build within the 90 days.** | 18 Dec 2026 |
 

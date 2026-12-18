@@ -11,7 +11,7 @@ Status key: ✅ done · ⏳ in progress · ⬜ not started · ⚠️ blocked
 - D-08: **Abhilasha** is the subject expert who reviews all technical content before publication.
 - D-15: Diploma is not offered for GATE CE; it will be used for SSC JE-type exams later (matches the Day 8 seed).
 - D-16: Vision: a 3D explorable game world (original, genre-inspired only) with adaptive difficulty, memory aids for concepts/formulas/graphs/theories, and interview preparation. Plan in `docs/08-game-world-and-adaptive-learning.md`.
-- D-17 (open): how the 3D world and AI fit the 90-day schedule. Day 11 waits for this choice.
+- D-17: chose **build within the 90 days**. Tracker updated: 3D world Days 33–38, adaptive engine Days 39–45, Interview Hall and AI tutor prototype Days 71–72, other Civil subjects after Day 90. Day 11 waits for approval.
 
 ### Day 10 — Implement exam APIs ✅
 
@@ -159,30 +159,30 @@ Status key: ✅ done · ⏳ in progress · ⬜ not started · ⚠️ blocked
 | 29 | Test result and scoring | ⬜ |
 | 30 | End-to-end learning flow test | ⬜ |
 
-### Days 31–38: Gamification
+### Days 31–38: Gamification and 3D world
 
 | Day | Task | Status |
 |---|---|---|
-| 31 | XP system | ⬜ |
-| 32 | XP transactions | ⬜ |
-| 33 | Levels | ⬜ |
-| 34 | Badges and achievements | ⬜ |
-| 35 | Daily missions | ⬜ |
-| 36 | Subject progression map | ⬜ |
-| 37 | Boss battles | ⬜ |
-| 38 | Streaks and consistency goals | ⬜ |
+| 31 | XP system, XP transactions and levels | ⬜ |
+| 32 | Badges and achievements | ⬜ |
+| 33 | 3D world foundation: scene, Oscar, movement, camera, keyboard + touch | ⬜ |
+| 34 | World map from the API: Geotechnical region and topic places | ⬜ |
+| 35 | Walk to a place to open lesson, practice or test | ⬜ |
+| 36 | Daily missions and streaks in the world | ⬜ |
+| 37 | Zone bosses (topic tests) as world events | ⬜ |
+| 38 | 3D performance, phone controls, 2D fallback map, accessibility | ⬜ |
 
-### Days 39–45: Personalisation
+### Days 39–45: Personalisation and adaptive difficulty
 
 | Day | Task | Status |
 |---|---|---|
 | 39 | Store student performance | ⬜ |
 | 40 | Topic mastery calculation | ⬜ |
-| 41 | Mistake Library | ⬜ |
-| 42 | Revision scheduler | ⬜ |
-| 43 | Weak-topic recommendations | ⬜ |
-| 44 | Progress dashboard | ⬜ |
-| 45 | Test mastery and reward calculations | ⬜ |
+| 41 | Adaptive difficulty ratings (student skill and question difficulty) | ⬜ |
+| 42 | Adaptive practice and Mistake Library | ⬜ |
+| 43 | Spaced revision with formula and graph cards | ⬜ |
+| 44 | Weak-topic recommendations and progress dashboard | ⬜ |
+| 45 | Test mastery, adaptivity and reward calculations | ⬜ |
 
 ### Days 46–53: Admin and content
 
@@ -223,8 +223,8 @@ Status key: ✅ done · ⏳ in progress · ⬜ not started · ⚠️ blocked
 | 68 | Add question reporting | ⬜ |
 | 69 | Improve game balance | ⬜ |
 | 70 | Test leaderboards | ⬜ |
-| 71 | Add weekly challenges | ⬜ |
-| 72 | Prototype squad challenges | ⬜ |
+| 71 | Interview Hall (reviewed interview questions) | ⬜ |
+| 72 | AI tutor prototype behind a switch (reviewed content only) | ⬜ |
 | 73 | Measure returning users | ⬜ |
 | 74 | Fix priority issues | ⬜ |
 | 75 | Conduct pilot review | ⬜ |
@@ -238,10 +238,10 @@ Status key: ✅ done · ⏳ in progress · ⬜ not started · ⚠️ blocked
 | 78 | Add verified GATE PYQ tagging | ⬜ |
 | 79 | Add exam-year and syllabus versioning | ⬜ |
 | 80 | Build additional subject templates | ⬜ |
-| 81 | Define Structural Engineering content | ⬜ |
-| 82 | Define Fluid Mechanics content | ⬜ |
-| 83 | Define Environmental Engineering content | ⬜ |
-| 84 | Define Transportation Engineering content | ⬜ |
+| 81 | Polish the 3D world from pilot feedback | ⬜ |
+| 82 | Expand Interview Hall content (expert-reviewed) | ⬜ |
+| 83 | AI tutor safety and accuracy review | ⬜ |
+| 84 | Plan phase 2: other Civil subjects as new world regions | ⬜ |
 | 85 | Review infrastructure and backups | ⬜ |
 | 86 | Add privacy policy and terms | ⬜ |
 | 87 | Build public landing page | ⬜ |

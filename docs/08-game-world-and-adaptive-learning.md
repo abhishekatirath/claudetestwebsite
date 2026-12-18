@@ -1,6 +1,6 @@
 # Game world and adaptive learning plan (proposal, 18 Dec 2026)
 
-Status: **proposal, waiting for the product owner's choice** (decision D-17).
+Status: **approved 18 Dec 2026: Option A, build within the 90 days** (decision D-17). The 90-day tracker in `PROJECT_PROGRESS.md` is updated.
 
 ## 1. The product owner's vision
 
