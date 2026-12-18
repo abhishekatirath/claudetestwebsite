@@ -1,10 +1,21 @@
 # PROJECT_PROGRESS — Engineering Quest
 
-**Days complete: 3 of 90 · Days remaining: 87** · Current: Day 3 done, waiting for approval to start Day 4.
+**Days complete: 4 of 90 · Days remaining: 86** · Current: Day 4 done, waiting for approval to start Day 5.
 
 Status key: ✅ done · ⏳ in progress · ⬜ not started · ⚠️ blocked
 
 ## Day log
+
+### Day 4 — Install and configure Go, Node, PostgreSQL and tools ✅
+
+- Dev machine: HP Pavilion 15 (Intel i5-8250U), Windows 11 Home.
+- Docker was failing ("Virtualization support not detected"); fixed by enabling VT-x in BIOS and installing WSL. Docker 29.5.3 runs `hello-world` successfully.
+- Already present: Git 2.54.0, Go 1.27.5, Node v24.22.3 / npm 11.19.1, winget 1.30.
+- Installed: goose v3.30.2, sqlc v1.31.1 (in `%USERPROFILE%\go\bin`, on PATH).
+- Database: project PostgreSQL 16.16 runs from `docker compose up -d db` on **port 5434** (5432 is used by an existing native PostgreSQL 19, 5433 by another project's container). Local `.env` created from `.env.example` with port 5434 (not committed).
+- Check: `psql "postgres://eq_app:change-me-local-only@localhost:5434/engineering_quest" -c "select version();"` → PostgreSQL 16.16.
+- Known notes: native PostgreSQL 19 `psql` is not on PATH (use `C:\Program Files\PostgreSQL\19\bin\psql.exe`); Docker Desktop must be running before `docker compose up -d db`.
+- Next: Day 5, create Go backend and health-check endpoint.
 
 ### Day 3 — Create GitHub repository and project structure ✅
 
@@ -43,7 +54,7 @@ Status key: ✅ done · ⏳ in progress · ⬜ not started · ⚠️ blocked
 | 1 | Finalise MVP requirements and scope | ✅ |
 | 2 | Define user journeys and application modules | ✅ |
 | 3 | Create GitHub repository and project structure | ✅ |
-| 4 | Install and configure Go, Node, PostgreSQL and tools | ⬜ |
+| 4 | Install and configure Go, Node, PostgreSQL and tools | ✅ |
 | 5 | Create Go backend and health-check endpoint | ⬜ |
 | 6 | Create React frontend and API connection | ⬜ |
 | 7 | Establish design system and navigation | ⬜ |

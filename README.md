@@ -9,7 +9,7 @@ question formats.
 
 ## Status
 
-Day 3 of 90 complete: plans and project skeleton, no application code yet. See
+Day 4 of 90 complete: plans, project skeleton and dev tools ready, no application code yet. See
 [PROJECT_PROGRESS.md](PROJECT_PROGRESS.md).
 
 ## Documents
@@ -41,10 +41,26 @@ docs/           Requirements, architecture, database plan, journeys, modules
 
 ## Running locally
 
-1. Copy `.env.example` to `.env` (never commit `.env`).
-2. Start the database: `docker compose up -d db`.
+### Tools (verified on Day 4)
 
-The API and web app arrive on Days 5–6. Tool installation is Day 4.
+| Tool | Version used |
+|---|---|
+| Git | 2.54 |
+| Go | 1.27 |
+| Node / npm | 24 LTS / 11 |
+| Docker Desktop (WSL 2) | 29.5 |
+| goose (migrations) | 3.30 — `go install github.com/pressly/goose/v3/cmd/goose@latest` |
+| sqlc (SQL → Go) | 1.31 — `go install github.com/sqlc-dev/sqlc/cmd/sqlc@latest` |
+
+Docker needs CPU virtualization (Intel VT-x / AMD SVM) enabled in BIOS and WSL installed.
+
+### Steps
+
+1. Copy `.env.example` to `.env` (never commit `.env`). If port 5432 is already used on your machine, set `POSTGRES_PORT` and the port in `DATABASE_URL` to a free one (the main dev PC uses 5434).
+2. Open Docker Desktop, then start the database: `docker compose up -d db`.
+3. Check it: `psql "postgres://eq_app:change-me-local-only@localhost:<port>/engineering_quest" -c "select version();"`.
+
+The API and web app arrive on Days 5–6.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for branch and commit rules.
 
