@@ -51,3 +51,26 @@ func TestGrantAndRevokeRole(t *testing.T) {
 		t.Errorf("audit rows = %d", n)
 	}
 }
+
+func TestPurgeTutorLogs(t *testing.T) {
+	pool := testdb.New(t)
+	ctx := t.Context()
+	if _, err := pool.Exec(ctx, `INSERT INTO tutor_queries (question, created_at) VALUES ('old', now() - interval '100 days'), ('new', now())`); err != nil {
+		t.Fatal(err)
+	}
+	conn, err := pgx.Connect(ctx, pool.Config().ConnString())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer conn.Close(ctx)
+	var out bytes.Buffer
+	if err := Do(ctx, conn, []string{"purge-tutor-logs", "90"}, &out); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(out.String(), "deleted 1 ") {
+		t.Errorf("output = %q", out.String())
+	}
+	if err := Do(ctx, conn, []string{"purge-tutor-logs", "zero"}, &out); err == nil {
+		t.Error("bad days accepted")
+	}
+}

@@ -1,0 +1,4 @@
+topic,type,difficulty,learning_level,stem_md,option_a,option_b,option_c,option_d,correct,numeric_min,numeric_max,units,explanation_md
+REPLACE-WITH-TOPIC-SLUG,mcq_single,2,btech,"[TEMPLATE] Write the question here. Inline maths: $e = V_v / V_s$",First option,Second option,Third option,Fourth option,A,,,,"[TEMPLATE] Explain why A is right and why the others are wrong. Cite the source."
+REPLACE-WITH-TOPIC-SLUG,mcq_multi,3,gate,"[TEMPLATE] A question with more than one correct option",Option,Option,Option,Option,A;C,,,,"[TEMPLATE] Explanation"
+REPLACE-WITH-TOPIC-SLUG,numeric,3,gate,"[TEMPLATE] A numerical answer question",,,,,,1.20,1.30,kN/m³,"[TEMPLATE] Worked solution, step by step"

@@ -1,10 +1,38 @@
 # PROJECT_PROGRESS — Engineering Quest
 
-**Days complete: 41 of 90 · Days remaining: 49** · Current: Days 21–41 done, waiting for approval to start Day 42.
+**Days complete: 87 of 90 · Days remaining: 3** · Current: Days 42–87 built; items marked ⚠️ wait on a person or account (list below). Next: Days 88–90 when approved.
 
 Status key: ✅ done · ⏳ in progress · ⬜ not started · ⚠️ blocked
 
 ## Day log
+
+### Days 42–87 — Learning tools, staff area, pilot tools, emotions in the world, launch preparation ✅ / ⚠️
+
+- Day 42: Mistake Library: every wrong answer is kept with your answer, the correct one and the explanation; you can label why (concept, calculation, formula, misread, rushed, guessed, forgot); a mistake is "defeated" after 2 correct follow-up questions on the same topic.
+- Day 43: spaced revision cards (formula, graph with log-x support, concept, definition), graded Again/Hard/Good/Easy; next review is scheduled by the server. Cards go through the same expert review as questions.
+- Day 44: "What to study next" on the dashboard: weak, due and not-started topics with reasons.
+- Day 45: tests for mastery, adaptivity and XP rules (rules_test.go, revision tests).
+- Days 46–51: staff area at `/admin` (needs author, reviewer or admin role; students see "Staff only"): subjects, chapters, topics; editors for questions, lessons, cards and interview questions with live preview; CSV import with a dry run (all-or-nothing); review queue with automatic checks, approve / request changes (a person cannot approve their own work), publish and unpublish with history.
+- Day 53: automatic checks (missing answer or explanation, unbalanced maths, empty options) block approval.
+- Days 54–57, 59: authorization matrix test, security notes, responsive check, performance notes: `docs/10-testing-and-security.md`.
+- Day 58: Dockerfiles for API (distroless, non-root) and web (nginx with security headers), `deploy/docker-compose.prod.yml`; built and smoke-tested locally (migrations, health through nginx, page routes, headers). `docs/09-deployment-and-operations.md`.
+- Day 60: `REGISTRATION_MODE=invite` with invite codes (uses, expiry, disable) in Admin › Users.
+- Days 63–70, 73: Admin › Analytics (funnel, active and returning, missions, mistakes, XP balance, level spread), question quality flags, student question reports, editable XP rules and versioned mastery formula, weekly leaderboards (accuracy, consistency, mastery; display names only; opt-out in Profile; on/off switch).
+- Day 71: Interview Hall: answer in your own words, rate confidence, then see the reviewed model answer and key points; XP once per question per day.
+- Day 72: Study helper prototype: searches only published lessons and cards, no AI model, off by default, questions logged for 90 days (`admin purge-tutor-logs 90`). Safety review in `docs/13-study-helper-safety.md`.
+- Days 76–80: content coverage report against targets (1 lesson, 15 questions, 3 cards per topic), official PYQ tagging (year and rights note required), syllabus versions (verify with source link, then make current), new subjects can copy an existing outline.
+- Day 81 (and Abhishek's request for emotions, expressions and vibration): Oscar now has 12 emotions (happy, excited, curious, proud, determined, worried, sad, surprised, sleepy, angry, defeated, neutral) with faces that change (eyes, blinking, brows, mouth, blush, sweat, tears, sparkles, dizzy stars), body language (arm poses, head tilt, bounce, slump) and a speech bubble. He reacts to entering regions, reaching places, the boss gate, blocked paths, test results, level-ups, standing still (gets sleepy) and streaks. Each region has a mentor who waves; each boss gate has a guardian who taunts and looks defeated once beaten. Phones vibrate with different patterns for taps, bumps, success, mistakes, victory and level-up; vibration starts only after the first tap and can be turned off in Profile. Respects "reduce motion".
+- Days 83–87: study-helper safety review, phase 2 plan (`docs/14`), infrastructure and backups (`scripts/backup-db.sh`, `restore-db.sh`), privacy policy and terms drafts at `/privacy` and `/terms` (marked draft for a lawyer), new public landing page with no promise of marks.
+- Content guide for authors and Abhilasha: `docs/11-content-guide.md`, CSV template `content/templates/questions-template.csv`. Pilot plan and review template: `docs/12-pilot-plan.md`.
+- Tests: backend all packages pass with the race detector (new: admin, review, import, interview, leaderboards, helper, access matrix, purge command); frontend 74 tests, lint, type check, build.
+
+### Waiting on people or accounts (⚠️)
+
+| Who | What |
+|---|---|
+| Abhishek | Choose a host, buy a domain, create the server and off-site backup bucket (docs/09); support email and owner details for the legal pages; a lawyer to review the privacy policy and terms; recruit 15–30 pilot students (docs/12); decide later whether to try a real AI model (docs/13) |
+| Abhilasha | Verify the Geotechnical syllabus outline (D-07); write or review all lessons, questions, cards and interview answers (docs/11); handle student reports during the pilot |
+| Both | Run the pilot and fill the pilot review template, then pick the priority fixes |
 
 ### Days 21–41 — Learning engine, game layer and 3D world ✅
 
@@ -217,72 +245,72 @@ Status key: ✅ done · ⏳ in progress · ⬜ not started · ⚠️ blocked
 | 39 | Store student performance | ✅ |
 | 40 | Topic mastery calculation | ✅ |
 | 41 | Adaptive difficulty ratings (student skill and question difficulty) | ✅ |
-| 42 | Adaptive practice and Mistake Library | ⬜ |
-| 43 | Spaced revision with formula and graph cards | ⬜ |
-| 44 | Weak-topic recommendations and progress dashboard | ⬜ |
-| 45 | Test mastery, adaptivity and reward calculations | ⬜ |
+| 42 | Adaptive practice and Mistake Library | ✅ |
+| 43 | Spaced revision with formula and graph cards | ✅ |
+| 44 | Weak-topic recommendations and progress dashboard | ✅ |
+| 45 | Test mastery, adaptivity and reward calculations | ✅ |
 
 ### Days 46–53: Admin and content
 
 | Day | Task | Status |
 |---|---|---|
-| 46 | Admin authentication | ⬜ |
-| 47 | Subject and topic management | ⬜ |
-| 48 | Lesson editor | ⬜ |
-| 49 | Question editor | ⬜ |
-| 50 | CSV import | ⬜ |
-| 51 | Question review and approval | ⬜ |
-| 52 | Add initial Geotechnical content | ⬜ |
-| 53 | Validate content and question rendering | ⬜ |
+| 46 | Admin authentication | ✅ |
+| 47 | Subject and topic management | ✅ |
+| 48 | Lesson editor | ✅ |
+| 49 | Question editor | ✅ |
+| 50 | CSV import | ✅ |
+| 51 | Question review and approval | ✅ |
+| 52 | Add initial Geotechnical content | ⚠️ tools ready; content must come from an expert author and Abhilasha |
+| 53 | Validate content and question rendering | ✅ |
 
 ### Days 54–60: MVP release
 
 | Day | Task | Status |
 |---|---|---|
-| 54 | Functional testing | ⬜ |
-| 55 | Security testing | ⬜ |
-| 56 | Responsive testing | ⬜ |
-| 57 | Performance improvements | ⬜ |
-| 58 | Staging deployment | ⬜ |
-| 59 | Critical bug fixes | ⬜ |
-| 60 | Private MVP release | ⬜ |
+| 54 | Functional testing | ✅ |
+| 55 | Security testing | ✅ |
+| 56 | Responsive testing | ✅ |
+| 57 | Performance improvements | ✅ |
+| 58 | Staging deployment | ⚠️ deploy files built and tested; needs a server and domain |
+| 59 | Critical bug fixes | ✅ |
+| 60 | Private MVP release | ⚠️ invite-only mode ready; needs hosting |
 
 ### Days 61–75: Pilot
 
 | Day | Task | Status |
 |---|---|---|
-| 61 | Recruit pilot students | ⬜ |
-| 62 | Test onboarding | ⬜ |
-| 63 | Review content quality | ⬜ |
-| 64 | Measure mission completion | ⬜ |
-| 65 | Review mistake data | ⬜ |
-| 66 | Improve mastery calculations | ⬜ |
-| 67 | Improve recommendations | ⬜ |
-| 68 | Add question reporting | ⬜ |
-| 69 | Improve game balance | ⬜ |
-| 70 | Test leaderboards | ⬜ |
-| 71 | Interview Hall (reviewed interview questions) | ⬜ |
-| 72 | AI tutor prototype behind a switch (reviewed content only) | ⬜ |
-| 73 | Measure returning users | ⬜ |
-| 74 | Fix priority issues | ⬜ |
-| 75 | Conduct pilot review | ⬜ |
+| 61 | Recruit pilot students | ⚠️ needs Abhishek to recruit students |
+| 62 | Test onboarding | ⚠️ needs pilot students |
+| 63 | Review content quality | ⚠️ report and quality tools ready; needs content and Abhilasha |
+| 64 | Measure mission completion | ✅ measurement built (no data yet) |
+| 65 | Review mistake data | ✅ measurement built (no data yet) |
+| 66 | Improve mastery calculations | ✅ formula editable with versions |
+| 67 | Improve recommendations | ✅ |
+| 68 | Add question reporting | ✅ |
+| 69 | Improve game balance | ✅ balance report and editable XP rules |
+| 70 | Test leaderboards | ✅ |
+| 71 | Interview Hall (reviewed interview questions) | ✅ (questions need expert answers) |
+| 72 | AI tutor prototype behind a switch (reviewed content only) | ✅ off by default |
+| 73 | Measure returning users | ✅ measurement built (no data yet) |
+| 74 | Fix priority issues | ⚠️ needs pilot findings |
+| 75 | Conduct pilot review | ⚠️ template ready; needs the pilot |
 
 ### Days 76–90: Expansion and launch
 
 | Day | Task | Status |
 |---|---|---|
-| 76 | Review Geotechnical content coverage | ⬜ |
-| 77 | Add more practice sets | ⬜ |
-| 78 | Add verified GATE PYQ tagging | ⬜ |
-| 79 | Add exam-year and syllabus versioning | ⬜ |
-| 80 | Build additional subject templates | ⬜ |
-| 81 | Polish the 3D world from pilot feedback | ⬜ |
-| 82 | Expand Interview Hall content (expert-reviewed) | ⬜ |
-| 83 | AI tutor safety and accuracy review | ⬜ |
-| 84 | Plan phase 2: other Civil subjects as new world regions | ⬜ |
-| 85 | Review infrastructure and backups | ⬜ |
-| 86 | Add privacy policy and terms | ⬜ |
-| 87 | Build public landing page | ⬜ |
+| 76 | Review Geotechnical content coverage | ✅ coverage report |
+| 77 | Add more practice sets | ⚠️ needs expert-written questions (CSV import ready) |
+| 78 | Add verified GATE PYQ tagging | ✅ tagging with year + rights rule |
+| 79 | Add exam-year and syllabus versioning | ✅ |
+| 80 | Build additional subject templates | ✅ subject copy from template |
+| 81 | Polish the 3D world from pilot feedback | ✅ emotions, expressions, mentors, guardians, vibration (pilot feedback still to come) |
+| 82 | Expand Interview Hall content (expert-reviewed) | ⚠️ needs expert-reviewed answers |
+| 83 | AI tutor safety and accuracy review | ✅ docs/13 |
+| 84 | Plan phase 2: other Civil subjects as new world regions | ✅ docs/14 |
+| 85 | Review infrastructure and backups | ✅ docs/09 + backup scripts |
+| 86 | Add privacy policy and terms | ⚠️ drafts ready; need a lawyer |
+| 87 | Build public landing page | ✅ |
 | 88 | Create demo tests and missions | ⬜ |
 | 89 | Complete release checklist | ⬜ |
 | 90 | Public MVP launch | ⬜ |

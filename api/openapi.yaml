@@ -414,6 +414,114 @@ paths:
     get: { summary: "Per-topic performance, mastery, rating and revision dates (?subject=slug)", tags: [progress], security: [{ bearer: [] }], responses: { "200": { description: stats } } }
   /api/v1/me/bosses:
     get: { summary: Regions whose boss the student has defeated, tags: [progress], security: [{ bearer: [] }], responses: { "200": { description: items } } }
+  # ---- Days 42-80 (summaries; see handlers for full shapes) ----
+  /api/v1/me/mistakes:
+    get: { summary: "Mistake Library (?status=open|defeated, ?topicId)", tags: [mistakes], security: [{ bearer: [] }], responses: { "200": { description: OK } } }
+  /api/v1/mistakes/{id}:
+    get: { summary: "One mistake with the question, your answer and the explanation", tags: [mistakes], security: [{ bearer: [] }], responses: { "200": { description: OK } } }
+    patch: { summary: "Set the mistake category: {category}", tags: [mistakes], security: [{ bearer: [] }], responses: { "200": { description: OK } } }
+  /api/v1/mistakes/{id}/next:
+    get: { summary: "Follow-up question for a mistake (no answer key)", tags: [mistakes], security: [{ bearer: [] }], responses: { "200": { description: OK } } }
+  /api/v1/me/revision:
+    get: { summary: "Revision cards due now (?topicId)", tags: [revision], security: [{ bearer: [] }], responses: { "200": { description: OK } } }
+  /api/v1/revision/cards/{id}/grade:
+    post: { summary: "Grade a card again|hard|good|easy; schedules the next review", tags: [revision], security: [{ bearer: [] }], responses: { "200": { description: OK } } }
+  /api/v1/me/recommendations:
+    get: { summary: "What to study next (?subject=slug), with reasons", tags: [revision], security: [{ bearer: [] }], responses: { "200": { description: OK } } }
+  /api/v1/author/cards:
+    get: { summary: "Staff: list revision cards", tags: [authoring], security: [{ bearer: [] }], responses: { "200": { description: OK } } }
+    post: { summary: "Author: create a draft card (formula, graph or concept)", tags: [authoring], security: [{ bearer: [] }], responses: { "200": { description: OK } } }
+  /api/v1/author/cards/{id}:
+    get: { summary: "Staff: one card", tags: [authoring], security: [{ bearer: [] }], responses: { "200": { description: OK } } }
+    put: { summary: "Author: edit a draft card", tags: [authoring], security: [{ bearer: [] }], responses: { "200": { description: OK } } }
+  /api/v1/author/cards/{id}/submit:
+    post: { summary: "Author: send a card for review", tags: [authoring], security: [{ bearer: [] }], responses: { "200": { description: OK } } }
+  /api/v1/interview/questions:
+    get: { summary: "Interview Hall list (model answers hidden)", tags: [interview], security: [{ bearer: [] }], responses: { "200": { description: OK } } }
+  /api/v1/interview/questions/{id}:
+    get: { summary: "One interview question (model answer only after an attempt)", tags: [interview], security: [{ bearer: [] }], responses: { "200": { description: OK } } }
+  /api/v1/interview/questions/{id}/attempts:
+    post: { summary: "Record an attempt {answer, confidence 1-3}; reveals the model answer; XP once per day", tags: [interview], security: [{ bearer: [] }], responses: { "200": { description: OK } } }
+  /api/v1/author/interview:
+    get: { summary: "Staff: list interview questions", tags: [authoring], security: [{ bearer: [] }], responses: { "200": { description: OK } } }
+    post: { summary: "Author: create a draft interview question", tags: [authoring], security: [{ bearer: [] }], responses: { "200": { description: OK } } }
+  /api/v1/author/interview/{id}:
+    get: { summary: "Staff: one interview question", tags: [authoring], security: [{ bearer: [] }], responses: { "200": { description: OK } } }
+    put: { summary: "Author: edit a draft", tags: [authoring], security: [{ bearer: [] }], responses: { "200": { description: OK } } }
+  /api/v1/author/interview/{id}/submit:
+    post: { summary: "Author: send for review", tags: [authoring], security: [{ bearer: [] }], responses: { "200": { description: OK } } }
+  /api/v1/leaderboards/{kind}:
+    get: { summary: "Weekly board accuracy|consistency|mastery (display names, opted-in only; 404 when switched off)", tags: [community], security: [{ bearer: [] }], responses: { "200": { description: OK } } }
+  /api/v1/tutor/status:
+    get: { summary: "Study helper on/off", tags: [helper], security: [{ bearer: [] }], responses: { "200": { description: OK } } }
+  /api/v1/tutor/ask:
+    post: { summary: "Study helper: search reviewed lessons and cards {question}; 404 tutor_off when off", tags: [helper], security: [{ bearer: [] }], responses: { "200": { description: OK } } }
+  /api/v1/questions/{id}/reports:
+    post: { summary: "Report a problem with a question {reason, details}", tags: [content], security: [{ bearer: [] }], responses: { "200": { description: OK } } }
+  /api/v1/review/queue:
+    get: { summary: "Reviewer: items waiting for review", tags: [review], security: [{ bearer: [] }], responses: { "200": { description: OK } } }
+  /api/v1/review/{type}/{id}/check:
+    get: { summary: "Reviewer: automatic checks (type question|lesson|card|interview)", tags: [review], security: [{ bearer: [] }], responses: { "200": { description: OK } } }
+  /api/v1/review/{type}/{id}/history:
+    get: { summary: "Reviewer: review history", tags: [review], security: [{ bearer: [] }], responses: { "200": { description: OK } } }
+  /api/v1/review/{type}/{id}/decision:
+    post: { summary: "Reviewer: approve or request changes {decision, comments}; not own work", tags: [review], security: [{ bearer: [] }], responses: { "200": { description: OK } } }
+  /api/v1/review/{type}/{id}/publish:
+    post: { summary: "Reviewer: publish an approved item", tags: [review], security: [{ bearer: [] }], responses: { "200": { description: OK } } }
+  /api/v1/review/{type}/{id}/unpublish:
+    post: { summary: "Reviewer: unpublish {reason}", tags: [review], security: [{ bearer: [] }], responses: { "200": { description: OK } } }
+  /api/v1/admin/game-rules:
+    get: { summary: "Admin: XP rules and mastery formula", tags: [admin], security: [{ bearer: [] }], responses: { "200": { description: OK } } }
+  /api/v1/admin/game-rules/xp/{code}:
+    put: { summary: "Admin: change an XP rule", tags: [admin], security: [{ bearer: [] }], responses: { "200": { description: OK } } }
+  /api/v1/admin/game-rules/mastery:
+    put: { summary: "Admin: new mastery formula version (weights sum to 1)", tags: [admin], security: [{ bearer: [] }], responses: { "200": { description: OK } } }
+  /api/v1/admin/users:
+    get: { summary: "Admin: search users", tags: [admin], security: [{ bearer: [] }], responses: { "200": { description: OK } } }
+  /api/v1/admin/users/{id}/roles:
+    put: { summary: "Admin: set staff roles (signs the user out)", tags: [admin], security: [{ bearer: [] }], responses: { "200": { description: OK } } }
+  /api/v1/admin/users/{id}:
+    patch: { summary: "Admin: suspend or reactivate {status}", tags: [admin], security: [{ bearer: [] }], responses: { "200": { description: OK } } }
+  /api/v1/admin/subjects:
+    post: { summary: "Admin: create a subject (optional cloneFrom copies the outline only)", tags: [admin], security: [{ bearer: [] }], responses: { "200": { description: OK } } }
+  /api/v1/admin/subjects/{id}/chapters:
+    post: { summary: "Admin: add a chapter", tags: [admin], security: [{ bearer: [] }], responses: { "200": { description: OK } } }
+  /api/v1/admin/chapters/{id}:
+    patch: { summary: "Admin: edit a chapter", tags: [admin], security: [{ bearer: [] }], responses: { "200": { description: OK } } }
+  /api/v1/admin/chapters/{id}/topics:
+    post: { summary: "Admin: add a topic", tags: [admin], security: [{ bearer: [] }], responses: { "200": { description: OK } } }
+  /api/v1/admin/topics/{id}:
+    patch: { summary: "Admin: edit a topic", tags: [admin], security: [{ bearer: [] }], responses: { "200": { description: OK } } }
+  /api/v1/admin/syllabi:
+    get: { summary: "Admin: syllabus versions (?examId)", tags: [admin], security: [{ bearer: [] }], responses: { "200": { description: OK } } }
+    post: { summary: "Admin: new syllabus version", tags: [admin], security: [{ bearer: [] }], responses: { "200": { description: OK } } }
+  /api/v1/admin/syllabi/{id}/verify:
+    post: { summary: "Admin: mark verified with an https sourceUrl", tags: [admin], security: [{ bearer: [] }], responses: { "200": { description: OK } } }
+  /api/v1/admin/syllabi/{id}/make-current:
+    post: { summary: "Admin: make a verified version current (409 if unverified)", tags: [admin], security: [{ bearer: [] }], responses: { "200": { description: OK } } }
+  /api/v1/admin/import/questions:
+    post: { summary: "Admin: CSV import as drafts (?dryRun=true checks only; all-or-nothing)", tags: [admin], security: [{ bearer: [] }], responses: { "200": { description: OK } } }
+  /api/v1/admin/questions/{id}/pyq:
+    put: { summary: "Admin: official PYQ tag (needs year and rights note)", tags: [admin], security: [{ bearer: [] }], responses: { "200": { description: OK } } }
+  /api/v1/admin/settings:
+    get: { summary: "Admin: switches (tutor_enabled, leaderboards_enabled)", tags: [admin], security: [{ bearer: [] }], responses: { "200": { description: OK } } }
+  /api/v1/admin/settings/{key}:
+    put: { summary: "Admin: change a switch", tags: [admin], security: [{ bearer: [] }], responses: { "200": { description: OK } } }
+  /api/v1/admin/invites:
+    get: { summary: "Admin: invite codes", tags: [admin], security: [{ bearer: [] }], responses: { "200": { description: OK } } }
+    post: { summary: "Admin: create invite codes {maxUses, expiresAt, note}", tags: [admin], security: [{ bearer: [] }], responses: { "200": { description: OK } } }
+  /api/v1/admin/invites/{code}:
+    patch: { summary: "Admin: disable or enable a code", tags: [admin], security: [{ bearer: [] }], responses: { "200": { description: OK } } }
+  /api/v1/admin/analytics:
+    get: { summary: "Admin: pilot funnel, active/returning, missions, mistakes, XP balance (?days)", tags: [admin], security: [{ bearer: [] }], responses: { "200": { description: OK } } }
+  /api/v1/admin/question-quality:
+    get: { summary: "Admin: questions flagged by accuracy or reports", tags: [admin], security: [{ bearer: [] }], responses: { "200": { description: OK } } }
+  /api/v1/admin/reports:
+    get: { summary: "Admin: question reports (?status)", tags: [admin], security: [{ bearer: [] }], responses: { "200": { description: OK } } }
+  /api/v1/admin/reports/{id}:
+    patch: { summary: "Admin: resolve a report fixed|rejected", tags: [admin], security: [{ bearer: [] }], responses: { "200": { description: OK } } }
+  /api/v1/admin/coverage:
+    get: { summary: "Admin: content per topic against targets", tags: [admin], security: [{ bearer: [] }], responses: { "200": { description: OK } } }
 components:
   securitySchemes:
     bearer: { type: http, scheme: bearer, bearerFormat: JWT }
@@ -452,6 +560,7 @@ components:
         email: { type: string, format: email, maxLength: 254 }
         password: { type: string, minLength: 10, maxLength: 128 }
         displayName: { type: string, minLength: 1, maxLength: 60 }
+        inviteCode: { type: string, description: "Required when REGISTRATION_MODE=invite (closed pilot); 422 inviteCode if missing or invalid" }
     LoginRequest:
       type: object
       required: [email, password]

@@ -17,6 +17,7 @@ import { LeaderboardsPage } from '@/features/leaderboard/LeaderboardsPage'
 import { ExamStep, LevelStep, OnboardingIndex } from '@/features/onboarding/OnboardingPages'
 import { ProfilePage } from '@/features/profile/ProfilePage'
 import { HomePage } from '@/features/marketing/HomePage'
+import { PrivacyPage, TermsPage } from '@/features/marketing/LegalPages'
 import { NotFoundPage } from '@/features/system/NotFoundPage'
 import { StatusPage } from '@/features/system/StatusPage'
 
@@ -31,6 +32,8 @@ export const routes: RouteObject[] = [
     children: [
       { path: '/', element: <HomePage /> },
       { path: '/status', element: <StatusPage /> },
+      { path: '/privacy', element: <PrivacyPage /> },
+      { path: '/terms', element: <TermsPage /> },
       { path: '/design', element: <DesignSystemPage /> },
       { path: '/register', element: <RegisterPage /> },
       { path: '/login', element: <LoginPage /> },

@@ -119,9 +119,16 @@ func TestLeaderboardsAndTutor(t *testing.T) {
 	if len(none.Body["results"].([]any)) != 0 {
 		t.Fatalf("unexpected results: %s", none.Raw)
 	}
+	// A draft lesson is never searched (docs/13).
+	a.Exec(`INSERT INTO lessons (topic_id, slug, title, body_md, review_status)
+		SELECT topic_id, 'draft-secret', 'Draft secret', 'quixoticdraftword appears only in a draft', 'draft' FROM lessons LIMIT 1`)
+	draft := s1.must(t, 200, "POST", "/tutor/ask", map[string]any{"question": "quixoticdraftword"})
+	if len(draft.Body["results"].([]any)) != 0 {
+		t.Fatalf("draft lesson leaked: %s", draft.Raw)
+	}
 	var logged int
 	_ = a.Pool.QueryRow(ctx, "SELECT count(*) FROM tutor_queries").Scan(&logged)
-	if logged != 2 {
+	if logged != 3 {
 		t.Fatalf("logged queries = %d", logged)
 	}
 }

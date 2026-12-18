@@ -9,8 +9,7 @@ question formats.
 
 ## Status
 
-Day 41 of 90 complete (49 remaining): lessons, adaptive practice (MCQ, MSQ, numerical), GATE-style timed tests with results, XP, levels, badges, daily missions, streaks, topic mastery and an explorable 3D world where Oscar walks to places to learn and fight region bosses. Real engineering content still waits for expert review; `cmd/devseed` adds labelled demo placeholders for trying the screens. Next: adaptive practice and the Mistake Library (Day 42). See
-[PROJECT_PROGRESS.md](PROJECT_PROGRESS.md).
+Day 87 of 90 complete (3 remaining). Students get lessons, adaptive practice, GATE-style timed tests, a Mistake Library, spaced revision cards for formulas and graphs, study suggestions, an Interview Hall, weekly leaderboards and a 3D world where Oscar (with 12 emotions, mentors, boss guardians and phone vibration) walks to places to learn and fight region bosses. Staff get a review workflow, editors, CSV import, analytics and pilot tools at `/admin`. Hosting, real content (Abhilasha's review), pilot students and the legal review still need people; see the ⚠️ list in [PROJECT_PROGRESS.md](PROJECT_PROGRESS.md).
 
 ## Documents
 
@@ -24,6 +23,13 @@ Day 41 of 90 complete (49 remaining): lessons, adaptive practice (MCQ, MSQ, nume
 | [docs/06-application-modules.md](docs/06-application-modules.md) | Backend and frontend modules, routes, permissions |
 | [docs/07-design-system.md](docs/07-design-system.md) | Colours, type, components, navigation (live at `/design`) |
 | [docs/08-game-world-and-adaptive-learning.md](docs/08-game-world-and-adaptive-learning.md) | 3D game world, adaptive difficulty and AI plan (proposal) |
+| [docs/09-deployment-and-operations.md](docs/09-deployment-and-operations.md) | Docker images, production compose, HTTPS, backups, monitoring |
+| [docs/10-testing-and-security.md](docs/10-testing-and-security.md) | Test suites, authorization matrix, known limits, performance |
+| [docs/11-content-guide.md](docs/11-content-guide.md) | For authors and the reviewer: workflow, targets, CSV import, checklist |
+| [docs/12-pilot-plan.md](docs/12-pilot-plan.md) | Closed pilot plan, measurements and review template |
+| [docs/13-study-helper-safety.md](docs/13-study-helper-safety.md) | Study helper (no AI yet) safety review and rules for a future AI tutor |
+| [docs/14-phase-2-plan.md](docs/14-phase-2-plan.md) | Other Civil subjects and exams after the MVP |
+| [docs/legal/](docs/legal/README.md) | Privacy policy and terms drafts (need a lawyer) |
 
 ## Planned stack
 
@@ -37,7 +43,9 @@ backend/        Go API (cmd/api, internal/<module>, db/migrations, db/queries)
 frontend/       React + TypeScript + Vite app (src/features, src/components)
 api/            OpenAPI contract shared by backend and frontend
 content/        CSV templates and seed content (drafts until reviewed)
-scripts/        Setup, backup and seed helpers
+scripts/        Backup and restore helpers
+deploy/         Production compose, nginx config, env example
+e2e/            Playwright end-to-end tests
 docs/           Requirements, architecture, database plan, journeys, modules
 ```
 
@@ -69,6 +77,10 @@ Docker needs CPU virtualization (Intel VT-x / AMD SVM) enabled in BIOS and WSL i
 6. Optional, to try practice, tests and the world before real content exists: from `backend`, run `go run ./cmd/devseed`. It adds clearly labelled "[DEMO — not real content]" arithmetic questions and placeholder lessons to region 1. Remove them with `go run ./cmd/devseed remove`. It refuses to run when `APP_ENV=production`.
 
 7. Optional, the end-to-end browser test (needs steps 4–6 running): `cd e2e`, `npm install`, `npx playwright install chromium` (first time), then `E2E_BASE_URL=http://localhost:5173 npx playwright test`.
+
+8. Staff area: register, then from `backend` run `go run ./cmd/admin grant-role you@example.com admin` (or `reviewer` / `author`), log in again and open `/admin`.
+
+9. Closed pilot: set `REGISTRATION_MODE=invite` in `.env` and create invite codes in Admin › Users. Production deployment: [docs/09](docs/09-deployment-and-operations.md).
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for branch and commit rules.
 
