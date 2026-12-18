@@ -9,7 +9,7 @@ question formats.
 
 ## Status
 
-Day 4 of 90 complete: plans, project skeleton and dev tools ready, no application code yet. See
+Day 5 of 90 complete: Go API server with health checks running; frontend next. See
 [PROJECT_PROGRESS.md](PROJECT_PROGRESS.md).
 
 ## Documents
@@ -60,7 +60,9 @@ Docker needs CPU virtualization (Intel VT-x / AMD SVM) enabled in BIOS and WSL i
 2. Open Docker Desktop, then start the database: `docker compose up -d db`.
 3. Check it: `psql "postgres://eq_app:change-me-local-only@localhost:<port>/engineering_quest" -c "select version();"`.
 
-The API and web app arrive on Days 5–6.
+4. Run the API: `cd backend` then `go run ./cmd/api`, and open http://localhost:8080/readyz. See [backend/README.md](backend/README.md).
+
+The web app arrives on Day 6.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for branch and commit rules.
 

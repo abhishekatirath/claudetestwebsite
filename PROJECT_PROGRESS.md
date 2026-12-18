@@ -1,10 +1,20 @@
 # PROJECT_PROGRESS — Engineering Quest
 
-**Days complete: 4 of 90 · Days remaining: 86** · Current: Day 4 done, waiting for approval to start Day 5.
+**Days complete: 5 of 90 · Days remaining: 85** · Current: Day 5 done, waiting for approval to start Day 6.
 
 Status key: ✅ done · ⏳ in progress · ⬜ not started · ⚠️ blocked
 
 ## Day log
+
+### Day 5 — Create Go backend and health-check endpoint ✅
+
+- Go module `github.com/abhishekatirath/claudetestwebsite/backend` with chi router, pgx pool, slog logging, godotenv for local `.env`.
+- `internal/platform/config`: validated settings from environment (APP_ENV, API_PORT, LOG_LEVEL, DATABASE_URL, CORS_ALLOWED_ORIGINS, SHUTDOWN_TIMEOUT).
+- `internal/platform/httpserver`: middleware (request ID, real IP, request logging, panic recovery, security headers, 30 s timeout, CORS allow-list), JSON 404/405 errors, graceful shutdown.
+- Endpoints: `GET /healthz` (liveness, no DB), `GET /readyz` (pings PostgreSQL, 503 when down, no error details leaked), `GET /api/v1/health`. Documented in `api/openapi.yaml`.
+- `.github/workflows/backend.yml`: gofmt, vet, race tests and build on every backend change.
+- Tests: 11 unit tests (config parsing/validation, health endpoints, DB-down readiness, 404/405, security headers, CORS allow/deny, panic recovery) all pass with `-race`. Live run against PostgreSQL 16: `/healthz` 200, `/readyz` 200, then 503 after stopping the database; Ctrl+C shuts down cleanly.
+- Next: Day 6, create React frontend and API connection.
 
 ### Day 4 — Install and configure Go, Node, PostgreSQL and tools ✅
 
@@ -55,7 +65,7 @@ Status key: ✅ done · ⏳ in progress · ⬜ not started · ⚠️ blocked
 | 2 | Define user journeys and application modules | ✅ |
 | 3 | Create GitHub repository and project structure | ✅ |
 | 4 | Install and configure Go, Node, PostgreSQL and tools | ✅ |
-| 5 | Create Go backend and health-check endpoint | ⬜ |
+| 5 | Create Go backend and health-check endpoint | ✅ |
 | 6 | Create React frontend and API connection | ⬜ |
 | 7 | Establish design system and navigation | ⬜ |
 

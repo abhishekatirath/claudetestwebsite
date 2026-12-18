@@ -6,5 +6,63 @@ info:
     REST API for Engineering Quest. Endpoints are added day by day; see
     docs/02-system-architecture.md for the planned outline.
 servers:
-  - url: http://localhost:8080/api/v1
-paths: {}
+  - url: http://localhost:8080
+paths:
+  /healthz:
+    get:
+      summary: Liveness check (process is running; does not check the database)
+      tags: [health]
+      responses:
+        "200":
+          description: Alive
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Health" }
+  /readyz:
+    get:
+      summary: Readiness check (database reachable)
+      tags: [health]
+      responses:
+        "200":
+          description: Ready
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Health" }
+        "503":
+          description: A dependency is unavailable
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Health" }
+  /api/v1/health:
+    get:
+      summary: Liveness check under the versioned API
+      tags: [health]
+      responses:
+        "200":
+          description: Alive
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Health" }
+components:
+  schemas:
+    Health:
+      type: object
+      required: [status, version, env, time]
+      properties:
+        status: { type: string, enum: [ok, unavailable] }
+        version: { type: string, example: dev }
+        env: { type: string, example: development }
+        time: { type: string, format: date-time }
+        checks:
+          type: object
+          additionalProperties: { type: string, enum: [ok, unavailable] }
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code: { type: string, example: not_found }
+            message: { type: string }
