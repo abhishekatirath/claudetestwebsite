@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Engineering Quest API
-  version: 0.1.0
+  version: 0.2.0
   description: >
     REST API for Engineering Quest. Endpoints are added day by day; see
     docs/02-system-architecture.md for the planned outline.
@@ -58,8 +58,303 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Health" }
+  /api/v1/auth/register:
+    post:
+      summary: Create a student account and sign in
+      tags: [auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RegisterRequest" }
+      responses:
+        "201": { $ref: "#/components/responses/Session" }
+        "400": { $ref: "#/components/responses/Error" }
+        "409": { description: "email_taken", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "422": { $ref: "#/components/responses/ValidationError" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+  /api/v1/auth/login:
+    post:
+      summary: Log in with email and password
+      tags: [auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LoginRequest" }
+      responses:
+        "200": { $ref: "#/components/responses/Session" }
+        "401": { description: "invalid_credentials", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "403": { description: "account_disabled", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "429": { $ref: "#/components/responses/RateLimited" }
+  /api/v1/auth/refresh:
+    post:
+      summary: Swap the refresh cookie for a new access token (rotates the cookie)
+      tags: [auth]
+      security: [{ refreshCookie: [] }]
+      responses:
+        "200": { $ref: "#/components/responses/Session" }
+        "401": { description: "invalid_refresh (cookie cleared)", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "429": { $ref: "#/components/responses/RateLimited" }
+  /api/v1/auth/logout:
+    post:
+      summary: End this session and clear the refresh cookie
+      tags: [auth]
+      security: [{ refreshCookie: [] }, {}]
+      responses:
+        "204": { description: Logged out }
+  /api/v1/me:
+    get:
+      summary: The signed-in user and their study profile
+      tags: [auth]
+      security: [{ bearer: [] }]
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  user: { $ref: "#/components/schemas/User" }
+                  profile: { $ref: "#/components/schemas/Profile" }
+        "401": { $ref: "#/components/responses/Error" }
+  /api/v1/education-levels:
+    get:
+      summary: Education levels (Diploma, B.Tech, ...)
+      tags: [catalog]
+      responses:
+        "200": { description: Levels, content: { application/json: { schema: { $ref: "#/components/schemas/LevelList" } } } }
+  /api/v1/exams:
+    get:
+      summary: Active exams
+      tags: [catalog]
+      parameters:
+        - { name: include, in: query, required: false, schema: { type: string, enum: [coming-soon] }, description: Also list planned (inactive) exams }
+      responses:
+        "200": { description: Exams, content: { application/json: { schema: { $ref: "#/components/schemas/ExamList" } } } }
+  /api/v1/exams/{slug}:
+    parameters: [{ $ref: "#/components/parameters/Slug" }]
+    get:
+      summary: One active exam with its levels, tracks and current syllabus
+      tags: [catalog]
+      responses:
+        "200": { description: Exam, content: { application/json: { schema: { $ref: "#/components/schemas/ExamDetail" } } } }
+        "404": { $ref: "#/components/responses/Error" }
+  /api/v1/exams/{slug}/levels:
+    parameters: [{ $ref: "#/components/parameters/Slug" }]
+    get:
+      summary: Education levels offered for this exam
+      tags: [catalog]
+      responses:
+        "200": { description: Levels, content: { application/json: { schema: { $ref: "#/components/schemas/LevelList" } } } }
+        "404": { $ref: "#/components/responses/Error" }
+  /api/v1/exams/{slug}/tracks:
+    parameters: [{ $ref: "#/components/parameters/Slug" }]
+    get:
+      summary: Preparation tracks for this exam
+      tags: [catalog]
+      responses:
+        "200":
+          description: Tracks
+          content:
+            application/json:
+              schema: { type: object, properties: { items: { type: array, items: { $ref: "#/components/schemas/Track" } } } }
+        "404": { $ref: "#/components/responses/Error" }
+  /api/v1/exams/{slug}/syllabus:
+    parameters: [{ $ref: "#/components/parameters/Slug" }]
+    get:
+      summary: Current syllabus version (verified is false until checked against the official document)
+      tags: [catalog]
+      responses:
+        "200": { description: Syllabus, content: { application/json: { schema: { $ref: "#/components/schemas/Syllabus" } } } }
+        "404": { $ref: "#/components/responses/Error" }
+  /api/v1/admin/exams:
+    get:
+      summary: All exams including inactive (admin)
+      tags: [admin]
+      security: [{ bearer: [] }]
+      responses:
+        "200": { description: Exams, content: { application/json: { schema: { $ref: "#/components/schemas/ExamList" } } } }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+    post:
+      summary: Create an exam (admin, audited). New exams are inactive unless isActive is true.
+      tags: [admin]
+      security: [{ bearer: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [code, slug, name, shortName]
+              additionalProperties: false
+              properties:
+                code: { type: string, example: GATE_ME, description: "Upper case letters, digits, underscore" }
+                slug: { type: string, example: gate-me, description: "Lower case letters, digits, hyphen" }
+                name: { type: string }
+                shortName: { type: string }
+                conductingBody: { type: string, nullable: true }
+                description: { type: string }
+                defaultLanguage: { type: string, enum: [en, hi] }
+                isActive: { type: boolean }
+                sortOrder: { type: integer }
+      responses:
+        "201": { description: Created, content: { application/json: { schema: { $ref: "#/components/schemas/Exam" } } } }
+        "403": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/ValidationError" }
+  /api/v1/admin/exams/{id}:
+    patch:
+      summary: Update an exam (admin, audited). Only the fields sent change.
+      tags: [admin]
+      security: [{ bearer: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                name: { type: string }
+                shortName: { type: string }
+                conductingBody: { type: string }
+                description: { type: string }
+                isActive: { type: boolean }
+                sortOrder: { type: integer }
+      responses:
+        "200": { description: Updated, content: { application/json: { schema: { $ref: "#/components/schemas/Exam" } } } }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/ValidationError" }
 components:
+  securitySchemes:
+    bearer: { type: http, scheme: bearer, bearerFormat: JWT }
+    refreshCookie: { type: apiKey, in: cookie, name: eq_refresh }
+  parameters:
+    Slug: { name: slug, in: path, required: true, schema: { type: string, example: gate-ce } }
+  responses:
+    Error:
+      description: Error
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+    ValidationError:
+      description: validation_failed, with a message per field
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+    RateLimited:
+      description: rate_limited (see Retry-After header)
+      headers: { Retry-After: { schema: { type: integer } } }
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+    Session:
+      description: Signed in. Sets the httpOnly eq_refresh cookie.
+      headers: { Set-Cookie: { schema: { type: string } } }
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [accessToken, accessTokenExpiresAt, user]
+            properties:
+              accessToken: { type: string }
+              accessTokenExpiresAt: { type: string, format: date-time }
+              user: { $ref: "#/components/schemas/User" }
   schemas:
+    RegisterRequest:
+      type: object
+      required: [email, password, displayName]
+      additionalProperties: false
+      properties:
+        email: { type: string, format: email, maxLength: 254 }
+        password: { type: string, minLength: 10, maxLength: 128 }
+        displayName: { type: string, minLength: 1, maxLength: 60 }
+    LoginRequest:
+      type: object
+      required: [email, password]
+      additionalProperties: false
+      properties:
+        email: { type: string }
+        password: { type: string }
+    User:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        email: { type: string }
+        displayName: { type: string }
+        roles: { type: array, items: { type: string, enum: [student, author, reviewer, admin] } }
+        emailVerified: { type: boolean }
+        createdAt: { type: string, format: date-time }
+    Profile:
+      type: object
+      nullable: true
+      properties:
+        examId: { type: string, format: uuid, nullable: true }
+        educationLevelId: { type: string, format: uuid, nullable: true }
+        trackId: { type: string, format: uuid, nullable: true }
+        targetExamDate: { type: string, format: date, nullable: true }
+        dailyMinutes: { type: integer, nullable: true }
+        timeZone: { type: string, example: Asia/Kolkata }
+        language: { type: string, example: en }
+        leaderboardOptIn: { type: boolean }
+        onboardingStep: { type: string, example: exam }
+    Level:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        code: { type: string, example: btech }
+        name: { type: string }
+    LevelList:
+      type: object
+      properties: { items: { type: array, items: { $ref: "#/components/schemas/Level" } } }
+    Exam:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        code: { type: string, example: GATE_CE }
+        slug: { type: string, example: gate-ce }
+        name: { type: string }
+        shortName: { type: string }
+        conductingBody: { type: string, nullable: true }
+        description: { type: string }
+        isActive: { type: boolean }
+    ExamList:
+      type: object
+      properties: { items: { type: array, items: { $ref: "#/components/schemas/Exam" } } }
+    Track:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        slug: { type: string }
+        name: { type: string }
+        description: { type: string }
+        targetYear: { type: integer, nullable: true }
+    Syllabus:
+      type: object
+      properties:
+        version: { type: string }
+        verified: { type: boolean }
+        verifiedAt: { type: string, format: date-time, nullable: true }
+        sourceUrl: { type: string, nullable: true }
+        notes: { type: string }
+        subjects:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: string, format: uuid }
+              slug: { type: string }
+              name: { type: string }
+              description: { type: string }
+              weightHint: { type: string, nullable: true }
+    ExamDetail:
+      allOf:
+        - { $ref: "#/components/schemas/Exam" }
+        - type: object
+          properties:
+            levels: { type: array, items: { $ref: "#/components/schemas/Level" } }
+            tracks: { type: array, items: { $ref: "#/components/schemas/Track" } }
+            syllabus: { allOf: [{ $ref: "#/components/schemas/Syllabus" }], nullable: true }
     Health:
       type: object
       required: [status, version, env, time]

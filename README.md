@@ -9,7 +9,7 @@ question formats.
 
 ## Status
 
-Day 7 of 90 complete: Go API, React web app, design system and navigation in place; database schema next. See
+Day 10 of 90 complete: database schema, sign-up/login and the exam catalogue API are in place; syllabus topics next. See
 [PROJECT_PROGRESS.md](PROJECT_PROGRESS.md).
 
 ## Documents
@@ -57,11 +57,11 @@ Docker needs CPU virtualization (Intel VT-x / AMD SVM) enabled in BIOS and WSL i
 
 ### Steps
 
-1. Copy `.env.example` to `.env` (never commit `.env`). If port 5432 is already used on your machine, set `POSTGRES_PORT` and the port in `DATABASE_URL` to a free one (the main dev PC uses 5434).
+1. Copy `.env.example` to `.env` (never commit `.env`) and set `JWT_SECRET` to a long random value (the API will not start without one). If port 5432 is already used on your machine, set `POSTGRES_PORT` and the port in `DATABASE_URL` to a free one (the main dev PC uses 5434).
 2. Open Docker Desktop, then start the database: `docker compose up -d db`.
 3. Check it: `psql "postgres://eq_app:change-me-local-only@localhost:<port>/engineering_quest" -c "select version();"`.
 
-4. Run the API: `cd backend` then `go run ./cmd/api`, and open http://localhost:8080/readyz. See [backend/README.md](backend/README.md).
+4. Run the API: `cd backend` then `go run ./cmd/api` (it creates the tables on first start), and open http://localhost:8080/readyz and http://localhost:8080/api/v1/exams. See [backend/README.md](backend/README.md).
 
 5. Run the web app: `cd frontend`, `npm install` (first time), `npm run dev`, open http://localhost:5173. See [frontend/README.md](frontend/README.md).
 

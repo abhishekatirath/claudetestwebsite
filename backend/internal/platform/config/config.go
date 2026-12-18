@@ -25,6 +25,11 @@ type Config struct {
 	DatabaseURL     string        // PostgreSQL connection string
 	CORSOrigins     []string      // browser origins allowed to call the API
 	ShutdownTimeout time.Duration // how long to wait for requests to finish on stop
+
+	JWTSecret       string        // signs access tokens; at least 32 characters
+	AccessTokenTTL  time.Duration // lifetime of an access token
+	RefreshTokenTTL time.Duration // lifetime of a refresh token (session length)
+	CookieSecure    bool          // send cookies only over HTTPS (true outside development)
 }
 
 // IsProduction reports whether the server runs in production.
@@ -67,6 +72,19 @@ func parse(get func(string) string) (Config, error) {
 	}
 	cfg.ShutdownTimeout = timeout
 
+	cfg.JWTSecret = get("JWT_SECRET")
+	if len(cfg.JWTSecret) < 32 || strings.HasPrefix(cfg.JWTSecret, "replace-with") {
+		errs = append(errs, fmt.Errorf("JWT_SECRET must be a random string of at least 32 characters"))
+	}
+	cfg.AccessTokenTTL, err = time.ParseDuration(orDefault(get("ACCESS_TOKEN_TTL"), "15m"))
+	if err != nil || cfg.AccessTokenTTL < time.Minute || cfg.AccessTokenTTL > time.Hour {
+		errs = append(errs, fmt.Errorf("ACCESS_TOKEN_TTL must be between 1m and 1h"))
+	}
+	cfg.RefreshTokenTTL, err = time.ParseDuration(orDefault(get("REFRESH_TOKEN_TTL"), "720h"))
+	if err != nil || cfg.RefreshTokenTTL < time.Hour {
+		errs = append(errs, fmt.Errorf("REFRESH_TOKEN_TTL must be at least 1h"))
+	}
+
 	switch cfg.Env {
 	case "development", "test", "staging", "production":
 	default:
@@ -77,6 +95,18 @@ func parse(get func(string) string) (Config, error) {
 	case "debug", "info", "warn", "error":
 	default:
 		errs = append(errs, fmt.Errorf("LOG_LEVEL must be debug, info, warn or error"))
+	}
+
+	cfg.CookieSecure = cfg.Env != "development" && cfg.Env != "test"
+	if v := get("COOKIE_SECURE"); v != "" {
+		b, err := strconv.ParseBool(v)
+		if err != nil {
+			errs = append(errs, fmt.Errorf("COOKIE_SECURE must be true or false"))
+		}
+		cfg.CookieSecure = b
+	}
+	if cfg.IsProduction() && !cfg.CookieSecure {
+		errs = append(errs, fmt.Errorf("COOKIE_SECURE cannot be false in production"))
 	}
 
 	if cfg.DatabaseURL == "" {

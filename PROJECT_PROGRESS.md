@@ -1,10 +1,34 @@
 # PROJECT_PROGRESS — Engineering Quest
 
-**Days complete: 7 of 90 · Days remaining: 83** · Current: Day 7 done (Days 1–7 phase complete), waiting for approval to start Day 8.
+**Days complete: 10 of 90 · Days remaining: 80** · Current: Days 8–10 done, waiting for approval to start Day 11.
 
 Status key: ✅ done · ⏳ in progress · ⬜ not started · ⚠️ blocked
 
 ## Day log
+
+### Day 10 — Implement exam APIs ✅
+
+- Public catalogue (no login, needed for onboarding): `GET /api/v1/education-levels`, `/exams` (`?include=coming-soon`), `/exams/{slug}` with levels, tracks and syllabus, plus `/levels`, `/tracks`, `/syllabus`. Inactive exams return 404.
+- Admin only: `GET`/`POST /api/v1/admin/exams`, `PATCH /api/v1/admin/exams/{id}`. New exams start hidden; every change is written to `audit_log` with the admin's id; duplicates return 409, bad codes/slugs 422.
+- The seeded GATE CE syllabus is returned with `verified: false` until it is checked against the official document (D-07).
+- Tests: public catalogue, 404s, 401/403 for non-admins, create/update/duplicate/validation, audit rows.
+
+### Day 9 — Implement authentication ✅
+
+- `internal/auth`: argon2id passwords; 15-minute JWT access token in the response body; 30-day refresh token in an httpOnly, SameSite=Strict cookie limited to `/api/v1/auth`, stored only as a SHA-256 hash.
+- Endpoints: `POST /auth/register`, `/auth/login`, `/auth/refresh` (rotates; re-using an old token revokes the whole login), `/auth/logout`, `GET /me`.
+- Role middleware (`RequireAuth`, `RequireRole`); students get only the student role and cannot change roles. Register, login and refresh are rate limited per IP (429 + Retry-After). Unknown email and wrong password give the same answer.
+- Config: `JWT_SECRET` required (32+ chars, placeholder refused), `ACCESS_TOKEN_TTL`, `REFRESH_TOKEN_TTL`, `COOKIE_SECURE` (cannot be false in production).
+- Tests: password hashing, token tampering/expiry/alg=none/audience, middleware, and full API flows on a real database (register, login, me, validation, duplicate email, suspended account, rotation and reuse detection, logout, rate limit, 403 for students).
+
+### Day 8 — Design database schema ✅
+
+- Six goose migrations (built into the API): identity, catalogue, content, assessment, learning and game, and GATE CE reference data. Plan in `docs/03-database-erd.md`.
+- Database rules: case-insensitive unique emails; XP ledger is append-only and cannot award the same thing twice; a question cannot be marked an official previous-year question without a year and rights confirmation; one open test attempt per student per test.
+- Seed data: education levels, GATE CE (active) plus SSC JE and ESE (inactive "coming soon"), 2027 and 2028 tracks, an unverified 2027 syllabus record, GATE default scoring rule, roles, question types, XP rules and 10 levels. No technical content yet (subjects/topics come on Day 11).
+- `cmd/migrate` (`up`, `down`, `status`, `version`); sqlc generates `internal/store`; CI checks generated code is current and now runs tests against a real PostgreSQL 16.
+- Tests: migrations go up, fully down and up again; schema rules enforced.
+- Next: Day 11, syllabus subjects, chapters and topics for Geotechnical Engineering.
 
 ### Day 7 — Establish design system and navigation ✅
 
@@ -94,9 +118,9 @@ Status key: ✅ done · ⏳ in progress · ⬜ not started · ⚠️ blocked
 
 | Day | Task | Status |
 |---|---|---|
-| 8 | Design database schema | ⬜ |
-| 9 | Implement authentication | ⬜ |
-| 10 | Implement exam APIs | ⬜ |
+| 8 | Design database schema | ✅ |
+| 9 | Implement authentication | ✅ |
+| 10 | Implement exam APIs | ✅ |
 | 11 | Implement subjects and topics APIs | ⬜ |
 | 12 | Implement question models and APIs | ⬜ |
 | 13 | Implement lesson and explanation models | ⬜ |

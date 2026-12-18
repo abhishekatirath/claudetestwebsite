@@ -14,10 +14,13 @@ import (
 	"os/signal"
 	"syscall"
 
+	"github.com/abhishekatirath/claudetestwebsite/backend/internal/auth"
+	"github.com/abhishekatirath/claudetestwebsite/backend/internal/catalog"
 	"github.com/abhishekatirath/claudetestwebsite/backend/internal/platform/config"
 	"github.com/abhishekatirath/claudetestwebsite/backend/internal/platform/database"
 	"github.com/abhishekatirath/claudetestwebsite/backend/internal/platform/httpserver"
 	"github.com/abhishekatirath/claudetestwebsite/backend/internal/platform/logging"
+	"github.com/abhishekatirath/claudetestwebsite/backend/internal/platform/migrate"
 )
 
 // version is set at build time with: go build -ldflags "-X main.version=1.2.3"
@@ -43,6 +46,16 @@ func run() error {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
+	// In development, keep the schema current automatically. Elsewhere run
+	// `go run ./cmd/migrate up` as a deliberate deployment step.
+	if cfg.Env == "development" {
+		n, err := migrate.Up(ctx, cfg.DatabaseURL)
+		if err != nil {
+			return fmt.Errorf("migrate database (is it running? try: docker compose up -d db): %w", err)
+		}
+		log.Info("database migrations checked", "applied", n)
+	}
+
 	pool, err := database.Connect(ctx, cfg.DatabaseURL)
 	if err != nil {
 		return fmt.Errorf("connect to database (is it running? try: docker compose up -d db): %w", err)
@@ -50,11 +63,22 @@ func run() error {
 	defer pool.Close()
 	log.Info("database connected")
 
+	tokens := auth.NewTokenIssuer(cfg.JWTSecret, cfg.AccessTokenTTL, nil)
+	authSvc, err := auth.NewService(pool, tokens, cfg.RefreshTokenTTL, auth.PasswordParams{})
+	if err != nil {
+		return err
+	}
+
 	router := httpserver.NewRouter(httpserver.Deps{
 		Log:         log,
 		DB:          pool,
 		Build:       httpserver.BuildInfo{Version: version, Env: cfg.Env},
 		CORSOrigins: cfg.CORSOrigins,
+		Tokens:      tokens,
+		Modules: []httpserver.Module{
+			auth.NewHandler(authSvc, log, cfg.CookieSecure, nil),
+			catalog.NewHandler(pool, log),
+		},
 	})
 
 	return httpserver.Run(ctx, log, cfg.Port, router, cfg.ShutdownTimeout)

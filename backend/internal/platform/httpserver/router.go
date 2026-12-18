@@ -9,7 +9,14 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
 	"github.com/go-chi/cors"
+
+	"github.com/abhishekatirath/claudetestwebsite/backend/internal/auth"
 )
+
+// Module is a feature area that adds its routes under /api/v1.
+type Module interface {
+	Mount(r chi.Router)
+}
 
 // Deps are the things the router needs from the rest of the application.
 type Deps struct {
@@ -18,6 +25,10 @@ type Deps struct {
 	Build       BuildInfo
 	CORSOrigins []string
 	Now         func() time.Time
+	// Tokens checks access tokens; when set, a valid Bearer token attaches the
+	// signed-in user to every request.
+	Tokens  *auth.TokenIssuer
+	Modules []Module
 }
 
 // NewRouter returns the API's HTTP handler with all middleware and routes.
@@ -46,10 +57,18 @@ func NewRouter(d Deps) http.Handler {
 	r.Get("/healthz", liveness(d.Build, d.Now))
 	r.Get("/readyz", readiness(d.Build, d.DB, d.Log, d.Now))
 
-	// Versioned public API. Feature modules mount their routes here from Day 9.
+	// Versioned API. Feature modules mount their routes here.
 	r.Route("/api/v1", func(api chi.Router) {
 		api.Get("/health", liveness(d.Build, d.Now))
 		api.Get("/ready", readiness(d.Build, d.DB, d.Log, d.Now))
+		api.Group(func(api chi.Router) {
+			if d.Tokens != nil {
+				api.Use(auth.Authenticate(d.Tokens))
+			}
+			for _, m := range d.Modules {
+				m.Mount(api)
+			}
+		})
 	})
 
 	r.NotFound(func(w http.ResponseWriter, r *http.Request) {
