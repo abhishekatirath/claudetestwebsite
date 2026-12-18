@@ -1,10 +1,29 @@
 # PROJECT_PROGRESS — Engineering Quest
 
-**Days complete: 10 of 90 · Days remaining: 80** · Current: Days 8–10 done, waiting for approval to start Day 11.
+**Days complete: 20 of 90 · Days remaining: 70** · Current: Days 11–20 done, waiting for approval to start Day 21.
 
 Status key: ✅ done · ⏳ in progress · ⬜ not started · ⚠️ blocked
 
 ## Day log
+
+### Days 15–20 — Student screens ✅
+
+- Day 15: Log in and Create account pages with field checks and server error messages; the access token is kept in memory only and refreshed automatically from the httpOnly cookie (page reloads keep you signed in). Signed-out visitors are sent to log in and then back to the page they asked for (local paths only).
+- Day 16: Dashboard with level, XP bar, streak, topics mastered, daily goal, days to exam and the exam's subjects. Values come from the server (`GET /me/progress`, read-only).
+- Day 17: Exam selection (coming-soon exams shown but disabled). Day 18: education level (no Diploma for GATE, D-15), preparation track, daily study goal and optional exam date (`PATCH /me/profile`). Students who have not finished setup are sent to it.
+- Day 19: Subject map: chapters as regions grouped by Soil mechanics / Foundation engineering, mastery per region and topic, locked regions explained. This 2D map stays as the fallback for the 3D world.
+- Day 20: Topic page: breadcrumb, objectives, published lessons, mastery, practice button (opens when reviewed questions exist and the region is unlocked); honest empty states while content is with the reviewer.
+- Profile page shows the study plan and has Log out.
+- Fix found in browser testing: page loads refresh the session, so refresh now has its own looser rate limit (30 quick, then 1 every 2 s) instead of the login limit.
+- Tests: 36 frontend tests (login/redirect/logout, registration checks, onboarding, dashboard, map, topic, token refresh); lint 0 warnings, type check, build. Full browser run at 1280 px and 390 px: register → onboarding → dashboard → map → topic → reload, no horizontal overflow, nothing in localStorage, no console errors.
+
+### Days 11–14 — Syllabus, questions, lessons, database checks ✅
+
+- Day 11: migration `00007_geotech_outline.sql` adds Geotechnical Engineering to the GATE CE 2027 syllabus with 12 chapters and 35 topics (names follow the published GATE syllabus headings; to be verified under D-07 and reviewed by Abhilasha, D-08). APIs: `GET /exams/{slug}/subjects`, `GET /subjects/{slug}` (map with mastery and unlock state when signed in), `GET /topics/{id}`. Unlock rule: first chapter open; each next one opens at its mastery threshold (60%, D-10) in the previous chapter.
+- Day 12: question authoring for authors/admins (`/author/questions`): single-correct MCQ, multiple-correct MSQ, numerical range; per-type checks; topics; explanations kept as versions; submit for review needs an explanation; only the author or an admin edits, and only drafts. Students get `GET /questions/{id}` for published questions only, without the correct option, numeric answer or explanation (tested). Authors cannot mark a question as an official previous-year question.
+- Day 13: lessons (`/author/lessons`, `GET /lessons/{id}` published only) with Markdown body, level, difficulty, reading time; review workflow as for questions. No technical content was written: content needs Abhilasha's review.
+- Day 14: test that every migration can be rolled back and re-applied one step at a time; database rule tests (concurrent duplicate sign-ups, deleting a user removes their private data but keeps audit history, value checks, one open test attempt). New `go run ./cmd/admin grant-role <email> <role>` to make Abhilasha a reviewer and Abhishek an admin (audited).
+- Tests: backend 9 packages pass with a real database.
 
 ### Product-owner decisions (18 Dec 2026, after Day 10)
 
@@ -128,21 +147,21 @@ Status key: ✅ done · ⏳ in progress · ⬜ not started · ⚠️ blocked
 | 8 | Design database schema | ✅ |
 | 9 | Implement authentication | ✅ |
 | 10 | Implement exam APIs | ✅ |
-| 11 | Implement subjects and topics APIs | ⬜ |
-| 12 | Implement question models and APIs | ⬜ |
-| 13 | Implement lesson and explanation models | ⬜ |
-| 14 | Test migrations and database operations | ⬜ |
+| 11 | Implement subjects and topics APIs | ✅ |
+| 12 | Implement question models and APIs | ✅ |
+| 13 | Implement lesson and explanation models | ✅ |
+| 14 | Test migrations and database operations | ✅ |
 
 ### Days 15–21: Student interface
 
 | Day | Task | Status |
 |---|---|---|
-| 15 | Registration and login screens | ⬜ |
-| 16 | Student dashboard | ⬜ |
-| 17 | Exam selection | ⬜ |
-| 18 | Education-level selection | ⬜ |
-| 19 | Subject map | ⬜ |
-| 20 | Topic details | ⬜ |
+| 15 | Registration and login screens | ✅ |
+| 16 | Student dashboard | ✅ |
+| 17 | Exam selection | ✅ |
+| 18 | Education-level selection | ✅ |
+| 19 | Subject map | ✅ |
+| 20 | Topic details | ✅ |
 | 21 | Responsive mobile layout | ⬜ |
 
 ### Days 22–30: Learning and test engine

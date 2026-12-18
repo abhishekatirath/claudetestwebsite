@@ -35,3 +35,24 @@ describe('fetchReadiness', () => {
     await expect(fetchReadiness()).resolves.toEqual(body)
   })
 })
+
+describe('expired access token', () => {
+  it('refreshes the session once and retries the request', async () => {
+    const { setSession, getAccessToken } = await import('@/lib/auth/session')
+    setSession({ accessToken: 'old', accessTokenExpiresAt: '', user: { id: 'u', email: 'e', displayName: 'd', roles: [], emailVerified: false, createdAt: '' } })
+    const seen: string[] = []
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+      const auth = new Headers(init?.headers).get('Authorization') ?? ''
+      seen.push(`${String(input)} ${auth}`)
+      if (String(input).endsWith('/auth/refresh')) {
+        return jsonResponse(200, { accessToken: 'new', accessTokenExpiresAt: '', user: { id: 'u' } })
+      }
+      return auth === 'Bearer new'
+        ? jsonResponse(200, { ok: true })
+        : jsonResponse(401, { error: { code: 'invalid_token', message: 'expired' } })
+    })
+    await expect(apiGet('/me')).resolves.toEqual({ ok: true })
+    expect(getAccessToken()).toBe('new')
+    expect(seen).toEqual(['/api/v1/me Bearer old', '/api/v1/auth/refresh ', '/api/v1/me Bearer new'])
+  })
+})

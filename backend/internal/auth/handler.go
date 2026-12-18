@@ -28,15 +28,20 @@ type Handler struct {
 	log          *slog.Logger
 	cookieSecure bool
 	limiter      *ratelimit.Limiter
+	// refreshLimiter is looser: the web app refreshes on every page load and
+	// in every open tab, and refresh tokens cannot be guessed anyway.
+	refreshLimiter *ratelimit.Limiter
 }
 
-// NewHandler wires the auth HTTP endpoints. limiter guards register, login
-// and refresh; pass nil to use the default (5 quick tries, then 1 every 12s).
+// NewHandler wires the auth HTTP endpoints. limiter guards register and
+// login; pass nil to use the default (5 quick tries, then 1 every 12s).
+// Refresh has its own looser limit (30 quick, then 1 every 2s).
 func NewHandler(svc *Service, log *slog.Logger, cookieSecure bool, limiter *ratelimit.Limiter) *Handler {
 	if limiter == nil {
 		limiter = ratelimit.New(12*time.Second, 5)
 	}
-	return &Handler{svc: svc, log: log, cookieSecure: cookieSecure, limiter: limiter}
+	return &Handler{svc: svc, log: log, cookieSecure: cookieSecure, limiter: limiter,
+		refreshLimiter: ratelimit.New(2*time.Second, 30)}
 }
 
 // Mount adds the routes under /api/v1.
@@ -44,7 +49,7 @@ func (h *Handler) Mount(r chi.Router) {
 	r.Route("/auth", func(r chi.Router) {
 		r.With(h.limiter.ByIP).Post("/register", h.register)
 		r.With(h.limiter.ByIP).Post("/login", h.login)
-		r.With(h.limiter.ByIP).Post("/refresh", h.refresh)
+		r.With(h.refreshLimiter.ByIP).Post("/refresh", h.refresh)
 		r.Post("/logout", h.logout)
 	})
 	r.With(RequireAuth).Get("/me", h.me)

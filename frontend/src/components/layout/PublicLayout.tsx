@@ -1,12 +1,14 @@
 import { Link, NavLink, Outlet } from 'react-router'
 import { publicNav } from '@/app/navigation'
 import { buttonClasses } from '@/components/ui'
+import { useAuth } from '@/features/auth/authContext'
 import { cn } from '@/lib/cn'
 import { Logo } from './Logo'
 import { SkipLink } from './SkipLink'
 
 /** Layout for pages anyone can see: landing, login, register, status. */
 export function PublicLayout() {
+  const { status } = useAuth()
   return (
     <div className="flex min-h-screen flex-col">
       <SkipLink />
@@ -34,12 +36,20 @@ export function PublicLayout() {
             </ul>
           </nav>
           <div className="flex gap-2">
-            <Link to="/login" className={buttonClasses('ghost', 'sm')}>
-              Log in
-            </Link>
-            <Link to="/register" className={buttonClasses('primary', 'sm')}>
-              Get started
-            </Link>
+            {status === 'signedIn' ? (
+              <Link to="/app" className={buttonClasses('primary', 'sm')}>
+                Go to my dashboard
+              </Link>
+            ) : (
+              <>
+                <Link to="/login" className={buttonClasses('ghost', 'sm')}>
+                  Log in
+                </Link>
+                <Link to="/register" className={buttonClasses('primary', 'sm')}>
+                  Get started
+                </Link>
+              </>
+            )}
           </div>
         </div>
       </header>

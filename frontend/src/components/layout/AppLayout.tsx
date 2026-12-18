@@ -2,16 +2,21 @@ import { Flame } from 'lucide-react'
 import { Outlet } from 'react-router'
 import { studentNav } from '@/app/navigation'
 import { XPBar } from '@/components/game/XPBar'
+import { useProgress } from '@/lib/api/hooks'
 import { Logo } from './Logo'
 import { BottomNav, SideNav } from './SideNav'
 import { SkipLink } from './SkipLink'
 
 /**
  * Student area: sidebar on desktop, bottom tab bar on phones, and a top bar
- * with level, XP and streak. Progress values are starting values until the
- * gamification API exists (Day 31).
+ * with level, XP and streak from the server.
  */
 export function AppLayout() {
+  const { data: p } = useProgress()
+  const level = p?.level ?? 1
+  const into = p ? p.totalXp - p.levelXp : 0
+  const span = p ? Math.max(1, p.nextLevelXp - p.levelXp) : 100
+  const streak = p?.currentStreak ?? 0
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]">
       <SkipLink />
@@ -28,13 +33,14 @@ export function AppLayout() {
             </div>
             <div className="ml-auto flex min-w-0 items-center gap-4 sm:w-80">
               <div className="hidden min-w-0 flex-1 sm:block">
-                <XPBar level={1} xpIntoLevel={0} xpForLevel={100} compact />
+                <XPBar level={level} xpIntoLevel={into} xpForLevel={span} compact />
               </div>
               <span
                 className="inline-flex items-center gap-1 rounded-full bg-surface-sunken px-2.5 py-1 text-sm font-semibold"
-                aria-label="Study streak: 0 days"
+                aria-label={`Study streak: ${streak} days`}
               >
-                <Flame className="h-4 w-4 text-xp-500" aria-hidden="true" />0
+                <Flame className="h-4 w-4 text-xp-500" aria-hidden="true" />
+                {streak}
               </span>
             </div>
           </div>

@@ -1,13 +1,18 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import { adminNav, studentNav } from '@/app/navigation'
+import { fakeApi } from '@/test/fakeApi'
 import { renderRoute } from '@/test/render'
 
+beforeEach(() => {
+  fakeApi({ signedIn: true })
+})
+
 describe('student layout', () => {
-  it('shows every student section in the sidebar and marks the current page', () => {
+  it('shows every student section in the sidebar and marks the current page', async () => {
     renderRoute('/app/missions')
-    const nav = screen.getByRole('navigation', { name: 'Main' })
+    const nav = await screen.findByRole('navigation', { name: 'Main' })
     for (const item of studentNav) {
       expect(within(nav).getByRole('link', { name: item.label })).toBeInTheDocument()
     }
@@ -16,23 +21,23 @@ describe('student layout', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Daily Missions' })).toBeInTheDocument()
   })
 
-  it('has a mobile bottom bar with at most five items', () => {
+  it('has a mobile bottom bar with at most five items', async () => {
     renderRoute('/app')
-    const mobile = screen.getByRole('navigation', { name: 'Main (mobile)' })
+    const mobile = await screen.findByRole('navigation', { name: 'Main (mobile)' })
     const links = within(mobile).getAllByRole('link')
     expect(links.length).toBeGreaterThan(0)
     expect(links.length).toBeLessThanOrEqual(5)
   })
 
-  it('shows level and streak in the top bar', () => {
+  it('shows level and streak in the top bar', async () => {
     renderRoute('/app')
-    expect(screen.getByLabelText('Level 1')).toBeInTheDocument()
+    expect((await screen.findAllByLabelText('Level 1')).length).toBeGreaterThan(0)
     expect(screen.getByLabelText('Study streak: 0 days')).toBeInTheDocument()
   })
 
   it('navigates between sections', async () => {
     renderRoute('/app')
-    const nav = screen.getByRole('navigation', { name: 'Main' })
+    const nav = await screen.findByRole('navigation', { name: 'Main' })
     await userEvent.click(within(nav).getByRole('link', { name: 'Mistake Library' }))
     expect(screen.getByRole('heading', { level: 1, name: 'Mistake Library' })).toBeInTheDocument()
   })
@@ -50,16 +55,16 @@ describe('admin layout', () => {
 })
 
 describe('accessibility basics', () => {
-  it.each(['/', '/app', '/admin'])('%s has a skip link to the main region', (path) => {
+  it.each(['/', '/app', '/admin'])('%s has a skip link to the main region', async (path) => {
     renderRoute(path)
-    expect(screen.getByRole('link', { name: 'Skip to content' })).toHaveAttribute('href', '#main')
+    expect(await screen.findByRole('link', { name: 'Skip to content' })).toHaveAttribute('href', '#main')
     expect(screen.getByRole('main')).toHaveAttribute('id', 'main')
   })
 
-  it('every page has exactly one level-1 heading', () => {
-    for (const path of ['/', '/design', '/status', '/app', '/app/profile', '/admin', '/nope', '/app/nope']) {
+  it('every page has exactly one level-1 heading', async () => {
+    for (const path of ['/', '/design', '/status', '/app', '/app/profile', '/app/map/geotechnical-engineering', '/app/topics/tp1', '/login', '/register', '/admin', '/nope', '/app/nope']) {
       const { unmount } = renderRoute(path)
-      expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
+      expect(await screen.findAllByRole('heading', { level: 1 })).toHaveLength(1)
       unmount()
     }
   })

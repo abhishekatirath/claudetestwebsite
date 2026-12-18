@@ -197,6 +197,12 @@ func TestLoginRateLimited(t *testing.T) {
 	if res.Code != 429 || res.ErrorCode() != "rate_limited" || res.Header.Get("Retry-After") == "" {
 		t.Errorf("4th attempt: %d %s headers %v", res.Code, res.Raw, res.Header)
 	}
+	// Page loads refresh the session; that must not be blocked by failed logins.
+	for range 10 {
+		if res := app.Do(R{Method: "POST", Path: "/api/v1/auth/refresh"}); res.Code != 401 {
+			t.Fatalf("refresh after login limit: %d", res.Code)
+		}
+	}
 }
 
 func TestStudentCannotChangeOwnRole(t *testing.T) {

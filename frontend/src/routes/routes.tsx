@@ -1,8 +1,15 @@
-import type { RouteObject } from 'react-router'
+import { Outlet, type RouteObject } from 'react-router'
 import { AdminLayout } from '@/components/layout/AdminLayout'
 import { AppLayout } from '@/components/layout/AppLayout'
 import { PublicLayout } from '@/components/layout/PublicLayout'
+import { LoginPage, RegisterPage } from '@/features/auth/AuthPages'
+import { RequireAuth } from '@/features/auth/RequireAuth'
+import { DashboardPage } from '@/features/dashboard/DashboardPage'
 import { DesignSystemPage } from '@/features/design/DesignSystemPage'
+import { SubjectMapPage } from '@/features/learn/SubjectMapPage'
+import { TopicPage } from '@/features/learn/TopicPage'
+import { ExamStep, LevelStep, OnboardingIndex } from '@/features/onboarding/OnboardingPages'
+import { ProfilePage } from '@/features/profile/ProfilePage'
 import { HomePage } from '@/features/marketing/HomePage'
 import { ComingSoonPage } from '@/features/system/ComingSoonPage'
 import { NotFoundPage } from '@/features/system/NotFoundPage'
@@ -14,8 +21,8 @@ const soon = (title: string, description: string, day: number) => (
 
 /**
  * Every planned screen (docs/06-application-modules.md). Placeholders are
- * replaced on the day each screen is built. Login protection arrives with
- * authentication (Days 9 and 15); admin role checks on Day 46.
+ * replaced on the day each screen is built. The student area needs a login
+ * and a finished setup (Days 15-18); admin role checks arrive on Day 46.
  */
 export const routes: RouteObject[] = [
   {
@@ -24,29 +31,45 @@ export const routes: RouteObject[] = [
       { path: '/', element: <HomePage /> },
       { path: '/status', element: <StatusPage /> },
       { path: '/design', element: <DesignSystemPage /> },
-      { path: '/register', element: soon('Create your account', 'Sign up to start your preparation.', 15) },
-      { path: '/login', element: soon('Log in', 'Welcome back.', 15) },
-      { path: '/onboarding/*', element: soon('Set up your preparation', 'Choose your exam, level and study time.', 17) },
+      { path: '/register', element: <RegisterPage /> },
+      { path: '/login', element: <LoginPage /> },
+      {
+        path: '/onboarding',
+        element: (
+          <RequireAuth>
+            <Outlet />
+          </RequireAuth>
+        ),
+        children: [
+          { index: true, element: <OnboardingIndex /> },
+          { path: 'exam', element: <ExamStep /> },
+          { path: 'level', element: <LevelStep /> },
+        ],
+      },
       { path: '*', element: <NotFoundPage /> },
     ],
   },
   {
     path: '/app',
-    element: <AppLayout />,
+    element: (
+      <RequireAuth requireOnboarding>
+        <AppLayout />
+      </RequireAuth>
+    ),
     children: [
-      { index: true, element: soon('Dashboard', "Today's missions, progress and where to continue.", 16) },
-      { path: 'map/:subjectId', element: soon('Subject map', 'Chapters are regions; topics are missions.', 19) },
-      { path: 'topics/:topicId', element: soon('Topic', 'Lessons, practice and the topic test.', 20) },
+      { index: true, element: <DashboardPage /> },
+      { path: 'map/:subjectSlug', element: <SubjectMapPage /> },
+      { path: 'topics/:topicId', element: <TopicPage /> },
       { path: 'lessons/:lessonId', element: soon('Lesson', 'Structured lesson with formulas and checks.', 22) },
       { path: 'practice/:topicId', element: soon('Practice', 'One question at a time with explanations.', 23) },
       { path: 'tests', element: soon('Tests', 'Topic tests, sectional tests and mock tests.', 37) },
       { path: 'attempts/:attemptId', element: soon('Timed test', 'GATE-style test interface.', 27) },
       { path: 'attempts/:attemptId/result', element: soon('Test result', 'Score, accuracy and solutions.', 29) },
-      { path: 'missions', element: soon('Daily Missions', 'Missions chosen from your weak topics and revisions.', 35) },
-      { path: 'mistakes', element: soon('Mistake Library', 'Defeat each mistake by solving follow-up questions.', 41) },
-      { path: 'achievements', element: soon('Achievements', 'Badges and milestones you have earned.', 34) },
+      { path: 'missions', element: soon('Daily Missions', 'Missions chosen from your weak topics and revisions.', 36) },
+      { path: 'mistakes', element: soon('Mistake Library', 'Defeat each mistake by solving follow-up questions.', 42) },
+      { path: 'achievements', element: soon('Achievements', 'Badges and milestones you have earned.', 32) },
       { path: 'leaderboards', element: soon('Leaderboards', 'Weekly accuracy, improvement and consistency rankings.', 70) },
-      { path: 'profile', element: soon('Profile', 'Your exam, study time and account settings.', 18) },
+      { path: 'profile', element: <ProfilePage /> },
       { path: '*', element: <NotFoundPage /> },
     ],
   },

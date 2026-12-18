@@ -9,11 +9,11 @@ export function HomePage() {
       <h1 className="mt-3 max-w-3xl text-4xl font-bold sm:text-6xl">Engineering Quest</h1>
       <p className="mt-4 text-xl text-ink-muted">Learn. Practise. Level Up. Crack Your Exam.</p>
       <p className="mt-6 max-w-prose text-ink-muted">
-        The app is under construction. Lessons, practice, missions and mock tests arrive over the coming development days.
+        The app is under construction. You can sign up and explore the Geotechnical Engineering map now; lessons, practice, missions and mock tests arrive over the coming development days.
       </p>
       <div className="mt-8 flex flex-wrap gap-3">
-        <Link to="/app" className={buttonClasses('primary', 'lg')}>
-          Preview student area
+        <Link to="/register" className={buttonClasses('primary', 'lg')}>
+          Create your free account
         </Link>
         <Link to="/status" className={buttonClasses('secondary', 'lg')}>
           Check system status

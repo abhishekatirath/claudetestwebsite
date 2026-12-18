@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Engineering Quest API
-  version: 0.2.0
+  version: 0.3.0
   description: >
     REST API for Engineering Quest. Endpoints are added day by day; see
     docs/02-system-architecture.md for the planned outline.
@@ -231,6 +231,159 @@ paths:
         "403": { $ref: "#/components/responses/Error" }
         "404": { $ref: "#/components/responses/Error" }
         "422": { $ref: "#/components/responses/ValidationError" }
+  /api/v1/exams/{slug}/subjects:
+    parameters: [{ $ref: "#/components/parameters/Slug" }]
+    get:
+      summary: Subjects in the exam's current syllabus, with chapter and topic counts
+      tags: [syllabus]
+      responses:
+        "200": { description: "items[] of id, slug, name, description, weightHint, chapterCount, topicCount", content: { application/json: { schema: { type: object } } } }
+        "404": { $ref: "#/components/responses/Error" }
+  /api/v1/subjects/{slug}:
+    get:
+      summary: Subject map. Chapters (regions) with topics. Signed-in users also get mastery (0-1) and unlocked per chapter.
+      tags: [syllabus]
+      parameters: [{ name: slug, in: path, required: true, schema: { type: string, example: geotechnical-engineering } }]
+      responses:
+        "200": { description: "id, slug, name, description, chapters[] (id, slug, name, part, unlockThreshold, unlocked, mastery, topics[])", content: { application/json: { schema: { type: object } } } }
+        "404": { $ref: "#/components/responses/Error" }
+  /api/v1/topics/{id}:
+    get:
+      summary: Topic details with published lessons, published question count and (signed in) mastery and lock state
+      tags: [syllabus]
+      parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses:
+        "200": { description: "id, slug, name, learningObjectives, chapter, subject, lessons[], publishedQuestions, mastery, attempts, unlocked", content: { application/json: { schema: { type: object } } } }
+        "404": { $ref: "#/components/responses/Error" }
+  /api/v1/me/profile:
+    get:
+      summary: The student's study profile
+      tags: [learner]
+      security: [{ bearer: [] }]
+      responses:
+        "200": { description: Profile, content: { application/json: { schema: { $ref: "#/components/schemas/Profile" } } } }
+    patch:
+      summary: Choose exam, education level, track, daily minutes, exam date. onboardingStep moves exam -> level -> done.
+      tags: [learner]
+      security: [{ bearer: [] }]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                examId: { type: string, format: uuid }
+                educationLevelId: { type: string, format: uuid }
+                trackId: { type: string, format: uuid }
+                targetExamDate: { type: string, format: date }
+                dailyMinutes: { type: integer, minimum: 5, maximum: 600 }
+                leaderboardOptIn: { type: boolean }
+      responses:
+        "200": { description: Updated, content: { application/json: { schema: { $ref: "#/components/schemas/Profile" } } } }
+        "422": { $ref: "#/components/responses/ValidationError" }
+  /api/v1/me/progress:
+    get:
+      summary: Read-only XP, level, streak and topics mastered (students cannot change these)
+      tags: [learner]
+      security: [{ bearer: [] }]
+      responses:
+        "200": { description: "totalXp, level, levelTitle, levelXp, nextLevelXp, currentStreak, longestStreak, topicsMastered", content: { application/json: { schema: { type: object } } } }
+  /api/v1/question-types:
+    get:
+      summary: Question types and whether each is enabled
+      tags: [content]
+      responses:
+        "200": { description: "items[] of code, name, isEnabled", content: { application/json: { schema: { type: object } } } }
+  /api/v1/questions/{id}:
+    get:
+      summary: A published question as a student sees it. Never includes the correct option, numeric answer or explanation.
+      tags: [content]
+      security: [{ bearer: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses:
+        "200": { description: "id, type, stemMd, options[] (id, label, bodyMd), units, marksHint, difficulty, topicIds, isOfficialPyq, version", content: { application/json: { schema: { type: object } } } }
+        "404": { $ref: "#/components/responses/Error" }
+  /api/v1/lessons/{id}:
+    get:
+      summary: A published lesson (Markdown body)
+      tags: [content]
+      parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses:
+        "200": { description: "lesson", content: { application/json: { schema: { type: object } } } }
+        "404": { $ref: "#/components/responses/Error" }
+  /api/v1/author/questions:
+    get:
+      summary: List questions for staff (author, reviewer, admin). Filters status, topicId, mine=true, offset.
+      tags: [authoring]
+      security: [{ bearer: [] }]
+      responses:
+        "200": { description: "items[]", content: { application/json: { schema: { type: object } } } }
+        "403": { $ref: "#/components/responses/Error" }
+    post:
+      summary: Create a draft question (author or admin). Types mcq_single (exactly one correct), mcq_multi (one or more correct), numeric (min/max range). Cannot set official previous-year flag.
+      tags: [authoring]
+      security: [{ bearer: [] }]
+      responses:
+        "201": { description: "full staff view including answer key and explanation", content: { application/json: { schema: { type: object } } } }
+        "422": { $ref: "#/components/responses/ValidationError" }
+  /api/v1/author/questions/{id}:
+    get:
+      summary: Full question with answer key (staff only)
+      tags: [authoring]
+      security: [{ bearer: [] }]
+      responses:
+        "200": { description: "staff question", content: { application/json: { schema: { type: object } } } }
+    put:
+      summary: Replace a draft or changes-requested question (its author or an admin). Explanations are versioned.
+      tags: [authoring]
+      security: [{ bearer: [] }]
+      responses:
+        "200": { description: "staff question", content: { application/json: { schema: { type: object } } } }
+        "403": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+  /api/v1/author/questions/{id}/submit:
+    post:
+      summary: Send for expert review (needs an explanation)
+      tags: [authoring]
+      security: [{ bearer: [] }]
+      responses:
+        "200": { description: "staff question with reviewStatus in_review", content: { application/json: { schema: { type: object } } } }
+        "422": { $ref: "#/components/responses/ValidationError" }
+  /api/v1/author/lessons:
+    get:
+      summary: List lessons for staff (filters topicId, status, offset)
+      tags: [authoring]
+      security: [{ bearer: [] }]
+      responses:
+        "200": { description: "items[]", content: { application/json: { schema: { type: object } } } }
+    post:
+      summary: Create a draft lesson
+      tags: [authoring]
+      security: [{ bearer: [] }]
+      responses:
+        "201": { description: "lesson", content: { application/json: { schema: { type: object } } } }
+        "422": { $ref: "#/components/responses/ValidationError" }
+  /api/v1/author/lessons/{id}:
+    get:
+      summary: Lesson in any status (staff)
+      tags: [authoring]
+      security: [{ bearer: [] }]
+      responses:
+        "200": { description: "lesson", content: { application/json: { schema: { type: object } } } }
+    put:
+      summary: Replace a draft lesson (topic and slug fixed)
+      tags: [authoring]
+      security: [{ bearer: [] }]
+      responses:
+        "200": { description: "lesson", content: { application/json: { schema: { type: object } } } }
+  /api/v1/author/lessons/{id}/submit:
+    post:
+      summary: Send a lesson for expert review
+      tags: [authoring]
+      security: [{ bearer: [] }]
+      responses:
+        "200": { description: "lesson", content: { application/json: { schema: { type: object } } } }
 components:
   securitySchemes:
     bearer: { type: http, scheme: bearer, bearerFormat: JWT }

@@ -9,7 +9,7 @@ question formats.
 
 ## Status
 
-Day 10 of 90 complete: database schema, sign-up/login and the exam catalogue API are in place; syllabus topics next. See
+Day 20 of 90 complete: students can sign up, choose exam and level, and explore the Geotechnical Engineering map and topics; question and lesson authoring APIs are ready for expert-reviewed content. Lesson viewer and practice next. See
 [PROJECT_PROGRESS.md](PROJECT_PROGRESS.md).
 
 ## Documents
