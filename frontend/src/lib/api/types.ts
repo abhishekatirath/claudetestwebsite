@@ -273,3 +273,76 @@ export type Stats = {
 }
 
 export type BossDefeat = { chapterId: string; defeatedAt: string }
+
+// ---- Days 42-87 ----
+
+export type MistakeCategory =
+  | 'conceptual' | 'calculation' | 'formula' | 'misreading' | 'time_management' | 'guessing' | 'forgotten' | 'uncategorised'
+
+export type Mistake = {
+  id: string
+  questionId: string
+  topicId: string | null
+  topicName: string
+  category: MistakeCategory
+  status: 'open' | 'reviewing' | 'defeated'
+  followupsRequired: number
+  followupsCorrect: number
+  preview: string
+  createdAt: string
+  defeatedAt: string | null
+}
+
+export type MistakeDetail = Mistake & {
+  question: StudentQuestion
+  yourAnswer: AnswerInput | null
+  explanationMd: string
+  correctOptionIds?: string[]
+  numericMin?: number
+  numericMax?: number
+}
+
+export type MistakeProgress = { id: string; status: Mistake['status']; followupsCorrect: number; followupsRequired: number }
+
+export type Graph = { xLabel: string; yLabel: string; logX: boolean; series: { name: string; points: [number, number][] }[] }
+
+export type RevisionCard = {
+  id: string
+  topicId: string
+  topicName?: string
+  kind: 'formula' | 'graph' | 'concept' | 'definition'
+  title: string
+  frontMd: string
+  backMd: string
+  graph: Graph | null
+  new?: boolean
+  reviewStatus?: string
+  version: number
+}
+
+export type Grade = 'again' | 'hard' | 'good' | 'easy'
+
+export type Recommendation = {
+  kind: 'mistakes' | 'revise' | 'weak' | 'lesson' | 'start'
+  topicId: string
+  topicName: string
+  chapterName: string
+  reason: string
+  mastery: number
+}
+
+export type InterviewQuestion = {
+  id: string
+  topicId: string | null
+  topicName?: string
+  role: string
+  difficulty: number
+  questionMd: string
+  tries: number
+  bestConfidence: number
+}
+
+export type LeaderboardEntry = { rank: number; displayName: string; value: number; me: boolean }
+export type Leaderboard = { kind: string; weekStart: string; items: LeaderboardEntry[]; me: LeaderboardEntry | null; minAnswers: number }
+
+export type TutorHit = { kind: 'lesson' | 'card'; id: string; title: string; topicId: string; topicName: string; excerpt: string }

@@ -1,8 +1,11 @@
+import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { PageContainer, PageHeader } from '@/components/layout/PageHeader'
 import { Button, buttonClasses, Card, CardBody, CardHeader } from '@/components/ui'
 import { useAuth } from '@/features/auth/authContext'
 import { useExamDetail, useMyExam } from '@/lib/api/hooks'
+import { apiSend } from '@/lib/api/client'
+import { haptic, hapticsEnabled, hapticsSupported, setHapticsEnabled } from '@/lib/haptics'
 
 function Row({ label, value }: { label: string; value: string }) {
   return (
@@ -65,7 +68,61 @@ export function ProfilePage() {
             </div>
           </CardBody>
         </Card>
+        <Preferences />
       </div>
     </PageContainer>
+  )
+}
+
+/** Leaderboard visibility (D-11) and phone vibration (stored on this device). */
+function Preferences() {
+  const { profile, reload } = useAuth()
+  const [vibrate, setVibrate] = useState(hapticsEnabled)
+  const [saving, setSaving] = useState(false)
+  return (
+    <Card>
+      <CardHeader title="Preferences" />
+      <CardBody className="space-y-4">
+        <label className="flex min-h-11 items-center gap-3">
+          <input
+            type="checkbox"
+            className="h-5 w-5"
+            checked={profile?.leaderboardOptIn ?? true}
+            disabled={saving || !profile}
+            onChange={async (e) => {
+              setSaving(true)
+              try {
+                await apiSend('PATCH', '/me/profile', { leaderboardOptIn: e.target.checked })
+                await reload()
+              } finally {
+                setSaving(false)
+              }
+            }}
+          />
+          <span>
+            Show my display name on weekly leaderboards
+            <span className="block text-sm text-ink-muted">Your email is never shown.</span>
+          </span>
+        </label>
+        <label className="flex min-h-11 items-center gap-3">
+          <input
+            type="checkbox"
+            className="h-5 w-5"
+            checked={vibrate}
+            onChange={(e) => {
+              setHapticsEnabled(e.target.checked)
+              setVibrate(e.target.checked)
+              if (e.target.checked) haptic('success')
+            }}
+          />
+          <span>
+            Vibrate on correct answers, rewards and in the 3D world
+            <span className="block text-sm text-ink-muted">
+              {hapticsSupported() ? 'Saved on this device.' : 'This device or browser does not support vibration.'}
+            </span>
+          </span>
+        </label>
+      </CardBody>
+    </Card>
   )
 }

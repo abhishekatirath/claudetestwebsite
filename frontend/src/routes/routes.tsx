@@ -1,4 +1,4 @@
-import { Outlet, type RouteObject } from 'react-router'
+import { Navigate, Outlet, type RouteObject } from 'react-router'
 import { AdminLayout } from '@/components/layout/AdminLayout'
 import { AppLayout } from '@/components/layout/AppLayout'
 import { PublicLayout } from '@/components/layout/PublicLayout'
@@ -12,16 +12,13 @@ import { TestsPage } from '@/features/tests/TestsPage'
 import { MissionsPage } from '@/features/game/MissionsPage'
 import { AchievementsPage } from '@/features/game/AchievementsPage'
 import { WorldRoute } from '@/features/world/WorldRoute'
+import { HelperPage } from '@/features/helper/HelperPage'
+import { LeaderboardsPage } from '@/features/leaderboard/LeaderboardsPage'
 import { ExamStep, LevelStep, OnboardingIndex } from '@/features/onboarding/OnboardingPages'
 import { ProfilePage } from '@/features/profile/ProfilePage'
 import { HomePage } from '@/features/marketing/HomePage'
-import { ComingSoonPage } from '@/features/system/ComingSoonPage'
 import { NotFoundPage } from '@/features/system/NotFoundPage'
 import { StatusPage } from '@/features/system/StatusPage'
-
-const soon = (title: string, description: string, day: number) => (
-  <ComingSoonPage title={title} description={description} day={day} />
-)
 
 /**
  * Every planned screen (docs/06-application-modules.md). Placeholders are
@@ -71,9 +68,13 @@ export const routes: RouteObject[] = [
       { path: 'tests', element: <TestsPage /> },
       { path: 'attempts/:attemptId/result', lazy: async () => ({ Component: (await import('@/features/tests/ResultPage')).ResultPage }) },
       { path: 'missions', element: <MissionsPage /> },
-      { path: 'mistakes', element: soon('Mistake Library', 'Defeat each mistake by solving follow-up questions.', 42) },
+      { path: 'mistakes', lazy: async () => ({ Component: (await import('@/features/mistakes/MistakesPage')).MistakesPage }) },
+      { path: 'mistakes/:mistakeId', lazy: async () => ({ Component: (await import('@/features/mistakes/MistakesPage')).MistakeDetailPage }) },
+      { path: 'revision', lazy: async () => ({ Component: (await import('@/features/revision/RevisionPage')).RevisionPage }) },
+      { path: 'interview', lazy: async () => ({ Component: (await import('@/features/interview/InterviewPage')).InterviewPage }) },
+      { path: 'helper', element: <HelperPage /> },
       { path: 'achievements', element: <AchievementsPage /> },
-      { path: 'leaderboards', element: soon('Leaderboards', 'Weekly accuracy, improvement and consistency rankings.', 70) },
+      { path: 'leaderboards', element: <LeaderboardsPage /> },
       { path: 'profile', element: <ProfilePage /> },
       { path: '*', element: <NotFoundPage /> },
     ],
@@ -92,14 +93,18 @@ export const routes: RouteObject[] = [
     path: '/admin',
     element: <AdminLayout />,
     children: [
-      { index: true, element: soon('Admin overview', 'Content status, reports and active students.', 46) },
-      { path: 'content/*', element: soon('Content', 'Lessons and questions.', 48) },
-      { path: 'review', element: soon('Review queue', 'Approve or request changes to content.', 51) },
-      { path: 'catalog/*', element: soon('Exams & syllabus', 'Exams, levels, subjects, chapters and topics.', 47) },
-      { path: 'reports', element: soon('Reported errors', 'Problems students reported in questions.', 68) },
-      { path: 'users', element: soon('Users & roles', 'Manage staff roles.', 46) },
-      { path: 'analytics', element: soon('Analytics', 'Usage and learning metrics.', 64) },
-      { path: 'settings', element: soon('Game rules', 'XP rules, levels, badges and mastery thresholds.', 45) },
+      { index: true, lazy: async () => ({ Component: (await import('@/features/admin/ManagePages')).OverviewPage }) },
+      { path: 'content', element: <Navigate to="/admin/content/questions" replace /> },
+      { path: 'content/:kind', lazy: async () => ({ Component: (await import('@/features/admin/ContentPages')).ContentListPage }) },
+      { path: 'content/:kind/:id', lazy: async () => ({ Component: (await import('@/features/admin/ContentPages')).ContentEditPage }) },
+      { path: 'import', lazy: async () => ({ Component: (await import('@/features/admin/ManagePages')).ImportPage }) },
+      { path: 'review', lazy: async () => ({ Component: (await import('@/features/admin/ReviewPages')).ReviewQueuePage }) },
+      { path: 'review/:type/:id', lazy: async () => ({ Component: (await import('@/features/admin/ReviewPages')).ReviewItemPage }) },
+      { path: 'catalog', lazy: async () => ({ Component: (await import('@/features/admin/ManagePages')).CatalogPage }) },
+      { path: 'reports', lazy: async () => ({ Component: (await import('@/features/admin/ManagePages')).ReportsPage }) },
+      { path: 'users', lazy: async () => ({ Component: (await import('@/features/admin/ManagePages')).UsersPage }) },
+      { path: 'analytics', lazy: async () => ({ Component: (await import('@/features/admin/ManagePages')).AnalyticsPage }) },
+      { path: 'settings', lazy: async () => ({ Component: (await import('@/features/admin/ManagePages')).SettingsPage }) },
       { path: '*', element: <NotFoundPage /> },
     ],
   },

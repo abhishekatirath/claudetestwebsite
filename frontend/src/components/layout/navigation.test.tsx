@@ -38,24 +38,40 @@ describe('student layout', () => {
   it('navigates between sections', async () => {
     renderRoute('/app')
     const nav = await screen.findByRole('navigation', { name: 'Main' })
-    await userEvent.click(within(nav).getByRole('link', { name: 'Mistake Library' }))
-    expect(screen.getByRole('heading', { level: 1, name: 'Mistake Library' })).toBeInTheDocument()
+    await userEvent.click(within(nav).getByRole('link', { name: 'Leaderboards' }))
+    expect(screen.getByRole('heading', { level: 1, name: 'Leaderboards' })).toBeInTheDocument()
   })
 })
 
 describe('admin layout', () => {
-  it('shows every admin section', () => {
+  it('shows every admin section to an admin', async () => {
+    fakeApi({ signedIn: true, roles: ['student', 'admin'] })
     renderRoute('/admin/review')
-    const nav = screen.getByRole('navigation', { name: 'Admin' })
+    const nav = await screen.findByRole('navigation', { name: 'Admin' })
     for (const item of adminNav) {
       expect(within(nav).getByRole('link', { name: item.label })).toBeInTheDocument()
     }
     expect(within(nav).getByRole('link', { name: 'Review queue' })).toHaveAttribute('aria-current', 'page')
   })
+
+  it('shows authors only their sections', async () => {
+    fakeApi({ signedIn: true, roles: ['student', 'author'] })
+    renderRoute('/admin')
+    const nav = await screen.findByRole('navigation', { name: 'Admin' })
+    expect(within(nav).getByRole('link', { name: 'Content' })).toBeInTheDocument()
+    expect(within(nav).queryByRole('link', { name: 'Users & invites' })).not.toBeInTheDocument()
+    expect(within(nav).queryByRole('link', { name: 'Review queue' })).not.toBeInTheDocument()
+  })
+
+  it('keeps students out', async () => {
+    renderRoute('/admin')
+    expect(await screen.findByRole('heading', { level: 1, name: 'Staff only' })).toBeInTheDocument()
+  })
 })
 
 describe('accessibility basics', () => {
   it.each(['/', '/app', '/admin'])('%s has a skip link to the main region', async (path) => {
+    fakeApi({ signedIn: true, roles: ['student', 'admin'] })
     renderRoute(path)
     expect(await screen.findByRole('link', { name: 'Skip to content' })).toHaveAttribute('href', '#main')
     expect(screen.getByRole('main')).toHaveAttribute('id', 'main')

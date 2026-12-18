@@ -65,14 +65,15 @@ export const fixtures = {
 type Handler = (body: unknown, init: RequestInit) => Response | Promise<Response>
 export type Routes = Record<string, Handler>
 
-const session = (): Session => ({ accessToken: 'test-token', accessTokenExpiresAt: '2099-01-01T00:00:00Z', user: fixtures.user })
 
 /**
  * Replaces fetch with a fake API. Keys are "METHOD /path" (path after
  * /api/v1, query string included). Unknown calls fail the test loudly.
  */
-export function fakeApi(opts: { signedIn?: boolean; profile?: Profile; routes?: Routes } = {}) {
+export function fakeApi(opts: { signedIn?: boolean; profile?: Profile; routes?: Routes; roles?: User['roles'] } = {}) {
   let signedIn = opts.signedIn ?? false
+  const user: User = { ...fixtures.user, roles: opts.roles ?? fixtures.user.roles }
+  const session = (): Session => ({ accessToken: 'test-token', accessTokenExpiresAt: '2099-01-01T00:00:00Z', user })
   let profile: Profile = opts.profile ?? fixtures.profileDone
   const calls: string[] = []
   const base: Routes = {
@@ -82,7 +83,7 @@ export function fakeApi(opts: { signedIn?: boolean; profile?: Profile; routes?: 
       signedIn = false
       return new Response(null, { status: 204 })
     },
-    'GET /me': () => jsonResponse(200, { user: fixtures.user, profile }),
+    'GET /me': () => jsonResponse(200, { user, profile }),
     'GET /me/progress': () => jsonResponse(200, fixtures.progress),
     'PATCH /me/profile': (body) => {
       profile = { ...profile, ...(body as Partial<Profile>) }
@@ -96,6 +97,11 @@ export function fakeApi(opts: { signedIn?: boolean; profile?: Profile; routes?: 
       jsonResponse(200, { items: [{ id: 's1', slug: 'geotechnical-engineering', name: 'Geotechnical Engineering', description: '', weightHint: null, chapterCount: 12, topicCount: 35 }] }),
     'GET /subjects/geotechnical-engineering': () => jsonResponse(200, fixtures.subjectMap),
     'GET /topics/tp1': () => jsonResponse(200, fixtures.topic),
+    'GET /me/recommendations?subject=geotechnical-engineering': () =>
+      jsonResponse(200, { items: [{ kind: 'start', topicId: 'tp1', topicName: 'Index properties', chapterName: 'Soil properties', reason: 'A good place to begin.', mastery: 0 }] }),
+    'GET /me/mistakes?status=open': () => jsonResponse(200, { items: [], open: 0, defeated: 0 }),
+    'GET /review/queue?status=in_review': () => jsonResponse(200, { items: [] }),
+    'GET /review/queue': () => jsonResponse(200, { items: [] }),
     'GET /ready': () => jsonResponse(200, { status: 'ok', version: 'dev', env: 'development', time: 't', checks: { database: 'ok' } }),
   }
   const routes = { ...base, ...opts.routes }

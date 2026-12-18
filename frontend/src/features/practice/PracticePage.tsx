@@ -9,6 +9,8 @@ import { Alert, Button, Card, CardBody, EmptyState, ProgressBar, Skeleton } from
 import { ApiError, apiGet, apiSend } from '@/lib/api/client'
 import { useTopic } from '@/lib/api/hooks'
 import type { AnswerInput, AnswerResult, NextQuestion } from '@/lib/api/types'
+import { ReportQuestion } from '@/components/content/ReportQuestion'
+import { haptic } from '@/lib/haptics'
 import { QuestionView } from './QuestionView'
 
 /** Day 23: practise one question at a time, picked for the student's level. */
@@ -44,6 +46,7 @@ export function PracticePage() {
       }),
     onSuccess: (r) => {
       setResult(r)
+      haptic(r.progress.levelUp ? 'levelUp' : r.isCorrect ? 'success' : 'error')
       void qc.invalidateQueries({ queryKey: ['progress'] })
       void qc.invalidateQueries({ queryKey: ['topic', topicId] })
       void qc.invalidateQueries({ queryKey: ['missions'] })
@@ -144,6 +147,7 @@ export function PracticePage() {
                   </div>
                 )}
                 <Button onClick={goNext}>Next question</Button>
+                <ReportQuestion questionId={question.id} />
               </div>
             )}
           </CardBody>

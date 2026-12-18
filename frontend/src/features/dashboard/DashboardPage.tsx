@@ -1,4 +1,4 @@
-import { ArrowRight, BookOpen, Flame, ListChecks, Target } from 'lucide-react'
+import { ArrowRight, BookOpen, Flame, Target } from 'lucide-react'
 import { Link } from 'react-router'
 import { StatTile } from '@/components/game/StatTile'
 import { XPBar } from '@/components/game/XPBar'
@@ -6,6 +6,7 @@ import { PageContainer, PageHeader } from '@/components/layout/PageHeader'
 import { Alert, Badge, buttonClasses, Card, CardBody, CardHeader, EmptyState, Skeleton } from '@/components/ui'
 import { useAuth } from '@/features/auth/authContext'
 import { useExamSubjects, useMyExam, useProgress } from '@/lib/api/hooks'
+import { RecommendationsCard } from './RecommendationsCard'
 
 function daysUntil(date: string | null): number | null {
   if (!date) return null
@@ -67,20 +68,7 @@ export function DashboardPage() {
       </div>
 
       <div className="mt-8 grid gap-4 lg:grid-cols-2">
-        <Card>
-          <CardHeader
-            title={
-              <span className="inline-flex items-center gap-2">
-                <ListChecks className="h-5 w-5 text-brand-600" aria-hidden="true" /> Today's missions
-              </span>
-            }
-          />
-          <CardBody>
-            <EmptyState title="Missions start soon">
-              Daily missions picked from your weak topics arrive once practice opens. For now, explore the syllabus map.
-            </EmptyState>
-          </CardBody>
-        </Card>
+        <RecommendationsCard subject={subjects.data?.items[0]?.slug} />
 
         <Card>
           <CardHeader
