@@ -42,6 +42,9 @@ func (h *Handler) Mount(r chi.Router) {
 	r.Get("/exams/{slug}/levels", h.listExamLevels)
 	r.Get("/exams/{slug}/tracks", h.listTracks)
 	r.Get("/exams/{slug}/syllabus", h.getSyllabus)
+	r.Get("/exams/{slug}/subjects", h.listExamSubjects)
+	r.Get("/subjects/{slug}", h.getSubject)
+	r.Get("/topics/{id}", h.getTopic)
 
 	// Admin only.
 	r.Route("/admin/exams", func(r chi.Router) {

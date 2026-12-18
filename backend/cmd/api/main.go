@@ -16,6 +16,8 @@ import (
 
 	"github.com/abhishekatirath/claudetestwebsite/backend/internal/auth"
 	"github.com/abhishekatirath/claudetestwebsite/backend/internal/catalog"
+	"github.com/abhishekatirath/claudetestwebsite/backend/internal/content"
+	"github.com/abhishekatirath/claudetestwebsite/backend/internal/learner"
 	"github.com/abhishekatirath/claudetestwebsite/backend/internal/platform/config"
 	"github.com/abhishekatirath/claudetestwebsite/backend/internal/platform/database"
 	"github.com/abhishekatirath/claudetestwebsite/backend/internal/platform/httpserver"
@@ -78,6 +80,8 @@ func run() error {
 		Modules: []httpserver.Module{
 			auth.NewHandler(authSvc, log, cfg.CookieSecure, nil),
 			catalog.NewHandler(pool, log),
+			content.NewHandler(pool, log),
+			learner.NewHandler(pool, log),
 		},
 	})
 

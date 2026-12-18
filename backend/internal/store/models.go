@@ -60,6 +60,19 @@ func (ns NullReviewStatus) Value() (driver.Value, error) {
 	return string(ns.ReviewStatus), nil
 }
 
+func (e ReviewStatus) Valid() bool {
+	switch e {
+	case ReviewStatusDraft,
+		ReviewStatusInReview,
+		ReviewStatusChangesRequested,
+		ReviewStatusApproved,
+		ReviewStatusPublished,
+		ReviewStatusUnpublished:
+		return true
+	}
+	return false
+}
+
 type Achievement struct {
 	Code        string
 	Name        string

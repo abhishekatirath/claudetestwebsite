@@ -18,6 +18,8 @@ import (
 
 	"github.com/abhishekatirath/claudetestwebsite/backend/internal/auth"
 	"github.com/abhishekatirath/claudetestwebsite/backend/internal/catalog"
+	"github.com/abhishekatirath/claudetestwebsite/backend/internal/content"
+	"github.com/abhishekatirath/claudetestwebsite/backend/internal/learner"
 	"github.com/abhishekatirath/claudetestwebsite/backend/internal/platform/httpserver"
 	"github.com/abhishekatirath/claudetestwebsite/backend/internal/platform/ratelimit"
 	"github.com/abhishekatirath/claudetestwebsite/backend/internal/testdb"
@@ -63,6 +65,8 @@ func New(t testing.TB, opt Options) *App {
 		Modules: []httpserver.Module{
 			auth.NewHandler(svc, log, false, lim),
 			catalog.NewHandler(pool, log),
+			content.NewHandler(pool, log),
+			learner.NewHandler(pool, log),
 		},
 	})
 	return &App{T: t, Pool: pool, Handler: h, Tokens: tokens}
@@ -152,17 +156,42 @@ func (a *App) Register(email, password, name string) (string, *Response) {
 // Admin registers a user, grants the admin role and returns a fresh token.
 func (a *App) Admin(email string) (string, uuid.UUID) {
 	a.T.Helper()
-	_, res := a.Register(email, "admin-password-123", "Admin")
+	return a.UserWithRole(email, auth.RoleAdmin)
+}
+
+// UserWithRole registers a user, grants an extra role (author, reviewer or
+// admin) and logs in again so the token carries it.
+func (a *App) UserWithRole(email, role string) (string, uuid.UUID) {
+	a.T.Helper()
+	const pw = "staff-password-123"
+	_, res := a.Register(email, pw, "Staff")
 	id := uuid.MustParse(res.Body["user"].(map[string]any)["id"].(string))
 	if _, err := a.Pool.Exec(context.Background(),
-		"INSERT INTO user_roles (user_id, role_id) SELECT $1, id FROM roles WHERE code = 'admin'", id); err != nil {
-		a.T.Fatalf("grant admin: %v", err)
+		"INSERT INTO user_roles (user_id, role_id) SELECT $1, id FROM roles WHERE code = $2", id, role); err != nil {
+		a.T.Fatalf("grant %s: %v", role, err)
 	}
-	// Log in again so the new role comes from the database into the token.
 	res = a.Do(Request{Method: http.MethodPost, Path: "/api/v1/auth/login",
-		Body: map[string]string{"email": email, "password": "admin-password-123"}})
+		Body: map[string]string{"email": email, "password": pw}})
 	if res.Code != http.StatusOK {
-		a.T.Fatalf("admin login: status %d body %s", res.Code, res.Raw)
+		a.T.Fatalf("staff login: status %d body %s", res.Code, res.Raw)
 	}
 	return res.Body["accessToken"].(string), id
+}
+
+// TopicID returns the id of a seeded topic by slug.
+func (a *App) TopicID(slug string) string {
+	a.T.Helper()
+	var id string
+	if err := a.Pool.QueryRow(context.Background(), "SELECT id::text FROM topics WHERE slug = $1", slug).Scan(&id); err != nil {
+		a.T.Fatalf("topic %s: %v", slug, err)
+	}
+	return id
+}
+
+// Exec runs SQL directly (for test setup only).
+func (a *App) Exec(sql string, args ...any) {
+	a.T.Helper()
+	if _, err := a.Pool.Exec(context.Background(), sql, args...); err != nil {
+		a.T.Fatalf("exec %q: %v", sql, err)
+	}
 }
