@@ -195,7 +195,7 @@ func checkQuestion(in *QuestionInput, enabled map[string]bool) map[string]string
 	return errs
 }
 
-func (h *Handler) enabledTypes(ctx context.Context, q *store.Queries) (map[string]bool, error) {
+func enabledTypes(ctx context.Context, q *store.Queries) (map[string]bool, error) {
 	ts, err := q.GetQuestionTypes(ctx)
 	if err != nil {
 		return nil, err
@@ -205,6 +205,40 @@ func (h *Handler) enabledTypes(ctx context.Context, q *store.Queries) (map[strin
 		m[t.Code] = t.IsEnabled
 	}
 	return m, nil
+}
+
+// CreateDraftQuestion validates and stores a new draft question (used by the
+// editor and the CSV import). Validation problems come back as an error whose
+// Fields method lists them.
+func CreateDraftQuestion(ctx context.Context, q *store.Queries, in *QuestionInput, author uuid.UUID) (uuid.UUID, error) {
+	if err := validateQuestion(ctx, q, in); err != nil {
+		return uuid.Nil, err
+	}
+	src, err := q.GetDefaultSource(ctx)
+	if err != nil {
+		return uuid.Nil, err
+	}
+	qn, err := q.CreateQuestion(ctx, store.CreateQuestionParams{
+		TypeCode: in.Type, StemMd: in.StemMd, MarksHint: numeric(in.MarksHint), Difficulty: in.Difficulty,
+		LearningLevel: in.LearningLevel, LearningObjective: strings.TrimSpace(in.LearningObjective),
+		Units: text(in.Units), SourceID: src.ID, AuthorID: uuid.NullUUID{UUID: author, Valid: true},
+	})
+	if err != nil {
+		return uuid.Nil, err
+	}
+	if err := writeQuestionParts(ctx, q, qn.ID, in, author, true); err != nil {
+		return uuid.Nil, err
+	}
+	return qn.ID, audit(ctx, q, author, "question.create", "question", qn.ID)
+}
+
+// FieldErrors returns the per-field problems of a validation error, or nil.
+func FieldErrors(err error) map[string]string {
+	var ve validationErr
+	if errors.As(err, &ve) {
+		return ve
+	}
+	return nil
 }
 
 // ---- handlers ----
@@ -235,27 +269,9 @@ func (h *Handler) createQuestion(w http.ResponseWriter, r *http.Request) {
 	p, _ := auth.FromContext(r.Context())
 	var id uuid.UUID
 	err := pgx.BeginFunc(r.Context(), h.pool, func(tx pgx.Tx) error {
-		q := store.New(tx)
-		if err := h.validate(r.Context(), q, &in); err != nil {
-			return err
-		}
-		src, err := q.GetDefaultSource(r.Context())
-		if err != nil {
-			return err
-		}
-		qn, err := q.CreateQuestion(r.Context(), store.CreateQuestionParams{
-			TypeCode: in.Type, StemMd: in.StemMd, MarksHint: numeric(in.MarksHint), Difficulty: in.Difficulty,
-			LearningLevel: in.LearningLevel, LearningObjective: strings.TrimSpace(in.LearningObjective),
-			Units: text(in.Units), SourceID: src.ID, AuthorID: uuid.NullUUID{UUID: p.UserID, Valid: true},
-		})
-		if err != nil {
-			return err
-		}
-		id = qn.ID
-		if err := writeQuestionParts(r.Context(), q, id, &in, p.UserID, true); err != nil {
-			return err
-		}
-		return audit(r.Context(), q, p.UserID, "question.create", "question", id)
+		var err error
+		id, err = CreateDraftQuestion(r.Context(), store.New(tx), &in, p.UserID)
+		return err
 	})
 	if h.handleWriteErr(w, err, "create question") {
 		return
@@ -285,7 +301,7 @@ func (h *Handler) updateQuestion(w http.ResponseWriter, r *http.Request) {
 		if cur.TypeCode != in.Type {
 			return validationErr{"type": "The question type cannot be changed. Create a new question instead."}
 		}
-		if err := h.validate(r.Context(), q, &in); err != nil {
+		if err := validateQuestion(r.Context(), q, &in); err != nil {
 			return err
 		}
 		if _, err := q.UpdateQuestion(r.Context(), store.UpdateQuestionParams{
@@ -351,8 +367,8 @@ func writeQuestionParts(ctx context.Context, q *store.Queries, id uuid.UUID, in 
 	return nil
 }
 
-func (h *Handler) validate(ctx context.Context, q *store.Queries, in *QuestionInput) error {
-	enabled, err := h.enabledTypes(ctx, q)
+func validateQuestion(ctx context.Context, q *store.Queries, in *QuestionInput) error {
+	enabled, err := enabledTypes(ctx, q)
 	if err != nil {
 		return err
 	}
@@ -503,9 +519,7 @@ func LoadStudentQuestion(ctx context.Context, q *store.Queries, id uuid.UUID) (S
 }
 
 func (h *Handler) respondStaffQuestion(w http.ResponseWriter, r *http.Request, id uuid.UUID, status int) {
-	ctx := r.Context()
-	q := store.New(h.pool)
-	qn, err := q.GetQuestion(ctx, id)
+	out, err := LoadStaffQuestion(r.Context(), store.New(h.pool), id)
 	if errors.Is(err, pgx.ErrNoRows) {
 		httpx.Error(w, http.StatusNotFound, "question_not_found", "Question not found.")
 		return
@@ -513,6 +527,16 @@ func (h *Handler) respondStaffQuestion(w http.ResponseWriter, r *http.Request, i
 	if err != nil {
 		h.fail(w, "get question", err)
 		return
+	}
+	httpx.JSON(w, status, out)
+}
+
+// LoadStaffQuestion reads a question with its key, for staff and for the
+// version snapshot taken at publication.
+func LoadStaffQuestion(ctx context.Context, q *store.Queries, id uuid.UUID) (StaffQuestion, error) {
+	qn, err := q.GetQuestion(ctx, id)
+	if err != nil {
+		return StaffQuestion{}, err
 	}
 	out := StaffQuestion{ID: qn.ID, Type: qn.TypeCode, StemMd: qn.StemMd, Difficulty: qn.Difficulty,
 		LearningLevel: qn.LearningLevel, LearningObjective: qn.LearningObjective, MarksHint: numPtr(qn.MarksHint),
@@ -522,8 +546,7 @@ func (h *Handler) respondStaffQuestion(w http.ResponseWriter, r *http.Request, i
 	}
 	opts, err := q.ListQuestionOptions(ctx, id)
 	if err != nil {
-		h.fail(w, "get question", err)
-		return
+		return out, err
 	}
 	out.Options = make([]StaffOption, 0, len(opts))
 	for _, o := range opts {
@@ -537,20 +560,15 @@ func (h *Handler) respondStaffQuestion(w http.ResponseWriter, r *http.Request, i
 		mn, mx := numPtr(na.MinValue), numPtr(na.MaxValue)
 		out.NumericAnswer = &NumericInput{Min: *mn, Max: *mx, Units: textPtr(na.Units), DecimalPlaces: dp}
 	} else if !errors.Is(err, pgx.ErrNoRows) {
-		h.fail(w, "get numeric answer", err)
-		return
+		return out, err
 	}
 	if ex, err := q.GetLatestExplanation(ctx, id); err == nil {
 		out.ExplanationMd = ex.BodyMd
 	} else if !errors.Is(err, pgx.ErrNoRows) {
-		h.fail(w, "get explanation", err)
-		return
+		return out, err
 	}
-	if out.TopicIDs, err = q.ListQuestionTopicIDs(ctx, id); err != nil {
-		h.fail(w, "get topics", err)
-		return
-	}
-	httpx.JSON(w, status, out)
+	out.TopicIDs, err = q.ListQuestionTopicIDs(ctx, id)
+	return out, err
 }
 
 // ---- shared helpers ----

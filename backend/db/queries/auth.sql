@@ -48,3 +48,11 @@ UPDATE refresh_tokens SET revoked_at = now() WHERE user_id = $1 AND revoked_at I
 -- name: InsertAuditLog :exec
 INSERT INTO audit_log (actor_id, action, entity, entity_id, diff)
 VALUES ($1, $2, $3, $4, $5);
+
+-- name: UseInviteCode :execrows
+-- Counts one use of an invite code if it is still valid.
+UPDATE invite_codes SET uses = uses + 1
+WHERE code = $1 AND NOT disabled AND uses < max_uses AND (expires_at IS NULL OR expires_at > now());
+
+-- name: SetUserInviteCode :exec
+UPDATE users SET invite_code = $2 WHERE id = $1;

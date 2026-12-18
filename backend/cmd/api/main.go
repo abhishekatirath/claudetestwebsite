@@ -14,10 +14,12 @@ import (
 	"os/signal"
 	"syscall"
 
+	"github.com/abhishekatirath/claudetestwebsite/backend/internal/admin"
 	"github.com/abhishekatirath/claudetestwebsite/backend/internal/assessment"
 	"github.com/abhishekatirath/claudetestwebsite/backend/internal/auth"
 	"github.com/abhishekatirath/claudetestwebsite/backend/internal/catalog"
 	"github.com/abhishekatirath/claudetestwebsite/backend/internal/content"
+	"github.com/abhishekatirath/claudetestwebsite/backend/internal/interview"
 	"github.com/abhishekatirath/claudetestwebsite/backend/internal/learner"
 	"github.com/abhishekatirath/claudetestwebsite/backend/internal/platform/config"
 	"github.com/abhishekatirath/claudetestwebsite/backend/internal/platform/database"
@@ -25,6 +27,7 @@ import (
 	"github.com/abhishekatirath/claudetestwebsite/backend/internal/platform/logging"
 	"github.com/abhishekatirath/claudetestwebsite/backend/internal/platform/migrate"
 	"github.com/abhishekatirath/claudetestwebsite/backend/internal/progress"
+	"github.com/abhishekatirath/claudetestwebsite/backend/internal/revision"
 )
 
 // version is set at build time with: go build -ldflags "-X main.version=1.2.3"
@@ -72,6 +75,7 @@ func run() error {
 	if err != nil {
 		return err
 	}
+	authSvc.InviteOnly = cfg.RegistrationMode == "invite"
 
 	tracker := progress.New()
 	router := httpserver.NewRouter(httpserver.Deps{
@@ -87,6 +91,9 @@ func run() error {
 			learner.NewHandler(pool, log),
 			assessment.NewHandler(pool, log, tracker),
 			progress.NewHandler(pool, log, tracker),
+			revision.NewHandler(pool, log, tracker),
+			admin.NewHandler(pool, log),
+			interview.NewHandler(pool, log, tracker),
 		},
 	})
 

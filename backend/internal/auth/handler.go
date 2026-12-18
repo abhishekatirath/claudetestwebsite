@@ -59,6 +59,7 @@ type registerRequest struct {
 	Email       string `json:"email" validate:"required,email,max=254"`
 	Password    string `json:"password" validate:"required,min=10,max=128"`
 	DisplayName string `json:"displayName" validate:"required,min=1,max=60"`
+	InviteCode  string `json:"inviteCode,omitempty"`
 }
 
 type loginRequest struct {
@@ -86,7 +87,11 @@ func (h *Handler) register(w http.ResponseWriter, r *http.Request) {
 		httpx.ValidationError(w, map[string]string{"password": "Choose a password with letters, numbers or symbols."})
 		return
 	}
-	sess, err := h.svc.Register(r.Context(), req.Email, req.Password, req.DisplayName, clientOf(r))
+	sess, err := h.svc.Register(r.Context(), req.Email, req.Password, req.DisplayName, req.InviteCode, clientOf(r))
+	if errors.Is(err, ErrInviteRequired) {
+		httpx.ValidationError(w, map[string]string{"inviteCode": "This app is invite-only during the pilot. Enter a valid invite code."})
+		return
+	}
 	if errors.Is(err, ErrEmailTaken) {
 		httpx.Error(w, http.StatusConflict, "email_taken", "An account with this email already exists. Try logging in.")
 		return

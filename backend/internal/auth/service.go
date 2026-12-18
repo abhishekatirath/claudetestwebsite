@@ -23,6 +23,7 @@ var (
 	ErrInvalidCredentials = errors.New("invalid email or password")
 	ErrAccountDisabled    = errors.New("account disabled")
 	ErrInvalidRefresh     = errors.New("invalid refresh token")
+	ErrInviteRequired     = errors.New("a valid invite code is required")
 )
 
 // Service implements registration, login and sessions.
@@ -33,6 +34,8 @@ type Service struct {
 	refreshTTL time.Duration
 	now        func() time.Time
 	dummyHash  string
+	// InviteOnly makes Register require an unused, unexpired invite code.
+	InviteOnly bool
 }
 
 // NewService builds the auth service. pw may be zero to use defaults.
@@ -75,7 +78,7 @@ type Client struct {
 }
 
 // Register creates a student account and signs them in.
-func (s *Service) Register(ctx context.Context, email, password, displayName string, c Client) (*Session, error) {
+func (s *Service) Register(ctx context.Context, email, password, displayName, inviteCode string, c Client) (*Session, error) {
 	hash, err := HashPassword(password, s.pw)
 	if err != nil {
 		return nil, err
@@ -90,6 +93,19 @@ func (s *Service) Register(ctx context.Context, email, password, displayName str
 				return ErrEmailTaken
 			}
 			return err
+		}
+		if s.InviteOnly {
+			code := strings.ToUpper(strings.TrimSpace(inviteCode))
+			n, err := q.UseInviteCode(ctx, code)
+			if err != nil {
+				return err
+			}
+			if n == 0 {
+				return ErrInviteRequired
+			}
+			if err := q.SetUserInviteCode(ctx, store.SetUserInviteCodeParams{ID: u.ID, InviteCode: pgtype.Text{String: code, Valid: true}}); err != nil {
+				return err
+			}
 		}
 		if err := q.AddUserRole(ctx, store.AddUserRoleParams{UserID: u.ID, RoleCode: RoleStudent}); err != nil {
 			return err

@@ -675,6 +675,20 @@ func (q *Queries) LockUserProgress(ctx context.Context, userID uuid.UUID) (UserP
 	return i, err
 }
 
+const recordActivityDay = `-- name: RecordActivityDay :exec
+INSERT INTO user_activity_days (user_id, day) VALUES ($1, $2) ON CONFLICT DO NOTHING
+`
+
+type RecordActivityDayParams struct {
+	UserID uuid.UUID
+	Day    pgtype.Date
+}
+
+func (q *Queries) RecordActivityDay(ctx context.Context, arg RecordActivityDayParams) error {
+	_, err := q.db.Exec(ctx, recordActivityDay, arg.UserID, arg.Day)
+	return err
+}
+
 const setQuestionRating = `-- name: SetQuestionRating :exec
 UPDATE questions SET rating = $2, rating_answers = rating_answers + 1 WHERE id = $1
 `

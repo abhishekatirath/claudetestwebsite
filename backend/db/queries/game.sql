@@ -31,6 +31,9 @@ UPDATE user_progress SET current_streak = $2, longest_streak = greatest(longest_
   last_active_date = $3, updated_at = now()
 WHERE user_id = $1;
 
+-- name: RecordActivityDay :exec
+INSERT INTO user_activity_days (user_id, day) VALUES ($1, $2) ON CONFLICT DO NOTHING;
+
 -- name: ListRecentXP :many
 SELECT * FROM xp_transactions WHERE user_id = $1 ORDER BY created_at DESC, id DESC LIMIT 20;
 

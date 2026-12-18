@@ -81,6 +81,13 @@ type Achievement struct {
 	IsActive    bool
 }
 
+type AppSetting struct {
+	Key       string
+	Value     []byte
+	UpdatedBy uuid.NullUUID
+	UpdatedAt time.Time
+}
+
 type AuditLog struct {
 	ID       int64
 	ActorID  uuid.NullUUID
@@ -152,6 +159,42 @@ type Exam struct {
 type ExamLevel struct {
 	ExamID           uuid.UUID
 	EducationLevelID uuid.UUID
+}
+
+type InterviewAttempt struct {
+	ID         uuid.UUID
+	UserID     uuid.UUID
+	QuestionID uuid.UUID
+	Confidence int16
+	Notes      string
+	CreatedAt  time.Time
+}
+
+type InterviewQuestion struct {
+	ID            uuid.UUID
+	TopicID       uuid.NullUUID
+	Role          string
+	Difficulty    int16
+	QuestionMd    string
+	ModelAnswerMd string
+	KeyPoints     []string
+	AuthorID      uuid.NullUUID
+	ReviewStatus  ReviewStatus
+	Version       int32
+	PublishedAt   *time.Time
+	CreatedAt     time.Time
+	UpdatedAt     time.Time
+}
+
+type InviteCode struct {
+	Code      string
+	Note      string
+	MaxUses   int32
+	Uses      int32
+	ExpiresAt *time.Time
+	CreatedBy uuid.NullUUID
+	Disabled  bool
+	CreatedAt time.Time
 }
 
 type LeaderboardEntry struct {
@@ -366,6 +409,23 @@ type Response struct {
 	AnsweredAt      time.Time
 }
 
+type RevisionCard struct {
+	ID           uuid.UUID
+	TopicID      uuid.UUID
+	Kind         string
+	Title        string
+	FrontMd      string
+	BackMd       string
+	Graph        []byte
+	AuthorID     uuid.NullUUID
+	SourceID     uuid.NullUUID
+	ReviewStatus ReviewStatus
+	Version      int32
+	PublishedAt  *time.Time
+	CreatedAt    time.Time
+	UpdatedAt    time.Time
+}
+
 type RevisionSchedule struct {
 	UserID       uuid.UUID
 	TopicID      uuid.UUID
@@ -533,6 +593,14 @@ type Track struct {
 	SortOrder   int32
 }
 
+type TutorQuery struct {
+	ID        int64
+	UserID    uuid.NullUUID
+	Question  string
+	ResultIds []string
+	CreatedAt time.Time
+}
+
 type User struct {
 	ID              uuid.UUID
 	Email           string
@@ -543,6 +611,7 @@ type User struct {
 	LastLoginAt     *time.Time
 	CreatedAt       time.Time
 	UpdatedAt       time.Time
+	InviteCode      pgtype.Text
 }
 
 type UserAchievement struct {
@@ -552,10 +621,26 @@ type UserAchievement struct {
 	CompletedAt     *time.Time
 }
 
+type UserActivityDay struct {
+	UserID uuid.UUID
+	Day    pgtype.Date
+}
+
 type UserBadge struct {
 	UserID    uuid.UUID
 	BadgeCode string
 	AwardedAt time.Time
+}
+
+type UserCardState struct {
+	UserID         uuid.UUID
+	CardID         uuid.UUID
+	Ease           pgtype.Numeric
+	IntervalDays   int32
+	Reps           int32
+	Lapses         int32
+	DueOn          pgtype.Date
+	LastReviewedAt *time.Time
 }
 
 type UserMission struct {

@@ -72,6 +72,16 @@ type PracticeAnswer struct {
 	TopicID     *uuid.UUID  `json:"topicId"`
 	Answer      AnswerInput `json:"answer"`
 	TimeSpentMs int         `json:"timeSpentMs" validate:"gte=0,lte=86400000"`
+	// MistakeID makes this a follow-up answer for a Mistake Library entry (Day 42).
+	MistakeID *uuid.UUID `json:"mistakeId"`
+}
+
+// MistakeProgress is a Mistake Library entry after a follow-up answer.
+type MistakeProgress struct {
+	ID                uuid.UUID `json:"id"`
+	Status            string    `json:"status"`
+	FollowupsCorrect  int16     `json:"followupsCorrect"`
+	FollowupsRequired int16     `json:"followupsRequired"`
 }
 
 // AnswerResult is the feedback after a practice answer.
@@ -79,6 +89,7 @@ type AnswerResult struct {
 	IsCorrect bool              `json:"isCorrect"`
 	Reveal                      // correct answer and explanation
 	Progress  *progress.Outcome `json:"progress"`
+	Mistake   *MistakeProgress  `json:"mistake,omitempty"`
 }
 
 func (h *Handler) answer(w http.ResponseWriter, r *http.Request) {
@@ -126,7 +137,15 @@ func (h *Handler) answer(w http.ResponseWriter, r *http.Request) {
 		if err != nil {
 			return err
 		}
-		if _, err := s.Record(progress.Answer{ResponseID: resp.ID, QuestionID: in.QuestionID, TopicID: topic.ID,
+		var mp *MistakeProgress
+		recordID := resp.ID
+		if in.MistakeID != nil {
+			recordID = uuid.Nil // a missed follow-up does not open a second mistake
+			if mp, err = h.followUp(ctx, q, s, me, *in.MistakeID, topic.ID, correct); err != nil {
+				return err
+			}
+		}
+		if _, err := s.Record(progress.Answer{ResponseID: recordID, QuestionID: in.QuestionID, TopicID: topic.ID,
 			Correct: correct, TimeSpentMs: in.TimeSpentMs, ExpectedSec: int(topic.ExpectedTimeSec)}); err != nil {
 			return err
 		}
@@ -155,7 +174,7 @@ func (h *Handler) answer(w http.ResponseWriter, r *http.Request) {
 		if err != nil {
 			return err
 		}
-		out = AnswerResult{IsCorrect: correct, Reveal: rv, Progress: res}
+		out = AnswerResult{IsCorrect: correct, Reveal: rv, Progress: res, Mistake: mp}
 		return nil
 	})
 	if err != nil {
@@ -204,4 +223,38 @@ func practiceTopic(ctx context.Context, q *store.Queries, in PracticeAnswer) (st
 		id = *in.TopicID
 	}
 	return q.GetTopicInfo(ctx, id)
+}
+
+// followUp counts a follow-up answer towards defeating a mistake: the
+// required number of correct answers in a row defeats it (XP once); a wrong
+// answer starts the count again.
+func (h *Handler) followUp(ctx context.Context, q *store.Queries, s *progress.Session, me, mistakeID, topic uuid.UUID, correct bool) (*MistakeProgress, error) {
+	m, err := q.LockMistake(ctx, store.LockMistakeParams{ID: mistakeID, UserID: me})
+	if errors.Is(err, pgx.ErrNoRows) {
+		return nil, notFound("mistake_not_found", "Mistake not found.")
+	}
+	if err != nil {
+		return nil, err
+	}
+	if !m.TopicID.Valid || m.TopicID.UUID != topic {
+		return nil, validationField("mistakeId", "This question is not a follow-up for that mistake.")
+	}
+	if m.Status != "defeated" {
+		n, status := int16(0), "reviewing"
+		if correct {
+			n = m.FollowupsCorrect + 1
+		}
+		if n >= m.FollowupsRequired {
+			status = "defeated"
+		}
+		if m, err = q.UpdateMistakeProgress(ctx, store.UpdateMistakeProgressParams{ID: m.ID, FollowupsCorrect: n, Status: status}); err != nil {
+			return nil, err
+		}
+		if status == "defeated" {
+			if err := s.XP("mistake_defeated", "mistake", m.ID.String(), 1, -1); err != nil {
+				return nil, err
+			}
+		}
+	}
+	return &MistakeProgress{ID: m.ID, Status: m.Status, FollowupsCorrect: m.FollowupsCorrect, FollowupsRequired: m.FollowupsRequired}, nil
 }

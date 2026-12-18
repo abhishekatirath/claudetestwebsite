@@ -127,6 +127,9 @@ func (s *Session) activity(up store.UserProgress) error {
 	if up.LastActiveDate.Valid && up.LastActiveDate.Time.Equal(today) {
 		return nil
 	}
+	if err := s.q.RecordActivityDay(s.ctx, store.RecordActivityDayParams{UserID: s.user, Day: pgtype.Date{Time: today, Valid: true}}); err != nil {
+		return err
+	}
 	streak := int32(1)
 	if up.LastActiveDate.Valid && up.LastActiveDate.Time.Equal(today.AddDate(0, 0, -1)) {
 		streak = up.CurrentStreak + 1

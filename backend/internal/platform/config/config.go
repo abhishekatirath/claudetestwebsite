@@ -30,6 +30,10 @@ type Config struct {
 	AccessTokenTTL  time.Duration // lifetime of an access token
 	RefreshTokenTTL time.Duration // lifetime of a refresh token (session length)
 	CookieSecure    bool          // send cookies only over HTTPS (true outside development)
+
+	// RegistrationMode is open (anyone can sign up) or invite (an invite code
+	// is needed; used for the closed pilot, Day 60).
+	RegistrationMode string
 }
 
 // IsProduction reports whether the server runs in production.
@@ -107,6 +111,14 @@ func parse(get func(string) string) (Config, error) {
 	}
 	if cfg.IsProduction() && !cfg.CookieSecure {
 		errs = append(errs, fmt.Errorf("COOKIE_SECURE cannot be false in production"))
+	}
+
+	cfg.RegistrationMode = get("REGISTRATION_MODE")
+	if cfg.RegistrationMode == "" {
+		cfg.RegistrationMode = "open"
+	}
+	if cfg.RegistrationMode != "open" && cfg.RegistrationMode != "invite" {
+		errs = append(errs, fmt.Errorf("REGISTRATION_MODE must be open or invite"))
 	}
 
 	if cfg.DatabaseURL == "" {

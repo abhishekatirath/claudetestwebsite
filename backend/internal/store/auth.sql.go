@@ -43,7 +43,7 @@ func (q *Queries) CreateStudentProfile(ctx context.Context, userID uuid.UUID) er
 const createUser = `-- name: CreateUser :one
 INSERT INTO users (email, password_hash, display_name)
 VALUES ($1, $2, $3)
-RETURNING id, email, password_hash, display_name, status, email_verified_at, last_login_at, created_at, updated_at
+RETURNING id, email, password_hash, display_name, status, email_verified_at, last_login_at, created_at, updated_at, invite_code
 `
 
 type CreateUserParams struct {
@@ -65,6 +65,7 @@ func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) (User, e
 		&i.LastLoginAt,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+		&i.InviteCode,
 	)
 	return i, err
 }
@@ -115,7 +116,7 @@ func (q *Queries) GetStudentProfile(ctx context.Context, userID uuid.UUID) (Stud
 }
 
 const getUserByEmail = `-- name: GetUserByEmail :one
-SELECT id, email, password_hash, display_name, status, email_verified_at, last_login_at, created_at, updated_at FROM users WHERE email = $1
+SELECT id, email, password_hash, display_name, status, email_verified_at, last_login_at, created_at, updated_at, invite_code FROM users WHERE email = $1
 `
 
 func (q *Queries) GetUserByEmail(ctx context.Context, email string) (User, error) {
@@ -131,12 +132,13 @@ func (q *Queries) GetUserByEmail(ctx context.Context, email string) (User, error
 		&i.LastLoginAt,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+		&i.InviteCode,
 	)
 	return i, err
 }
 
 const getUserByID = `-- name: GetUserByID :one
-SELECT id, email, password_hash, display_name, status, email_verified_at, last_login_at, created_at, updated_at FROM users WHERE id = $1
+SELECT id, email, password_hash, display_name, status, email_verified_at, last_login_at, created_at, updated_at, invite_code FROM users WHERE id = $1
 `
 
 func (q *Queries) GetUserByID(ctx context.Context, id uuid.UUID) (User, error) {
@@ -152,6 +154,7 @@ func (q *Queries) GetUserByID(ctx context.Context, id uuid.UUID) (User, error) {
 		&i.LastLoginAt,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+		&i.InviteCode,
 	)
 	return i, err
 }
@@ -270,6 +273,20 @@ func (q *Queries) RevokeTokenFamily(ctx context.Context, familyID uuid.UUID) err
 	return err
 }
 
+const setUserInviteCode = `-- name: SetUserInviteCode :exec
+UPDATE users SET invite_code = $2 WHERE id = $1
+`
+
+type SetUserInviteCodeParams struct {
+	ID         uuid.UUID
+	InviteCode pgtype.Text
+}
+
+func (q *Queries) SetUserInviteCode(ctx context.Context, arg SetUserInviteCodeParams) error {
+	_, err := q.db.Exec(ctx, setUserInviteCode, arg.ID, arg.InviteCode)
+	return err
+}
+
 const touchLastLogin = `-- name: TouchLastLogin :exec
 UPDATE users SET last_login_at = now() WHERE id = $1
 `
@@ -277,4 +294,18 @@ UPDATE users SET last_login_at = now() WHERE id = $1
 func (q *Queries) TouchLastLogin(ctx context.Context, id uuid.UUID) error {
 	_, err := q.db.Exec(ctx, touchLastLogin, id)
 	return err
+}
+
+const useInviteCode = `-- name: UseInviteCode :execrows
+UPDATE invite_codes SET uses = uses + 1
+WHERE code = $1 AND NOT disabled AND uses < max_uses AND (expires_at IS NULL OR expires_at > now())
+`
+
+// Counts one use of an invite code if it is still valid.
+func (q *Queries) UseInviteCode(ctx context.Context, code string) (int64, error) {
+	result, err := q.db.Exec(ctx, useInviteCode, code)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
 }

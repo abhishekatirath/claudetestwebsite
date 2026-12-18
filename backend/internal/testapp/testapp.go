@@ -17,14 +17,17 @@ import (
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgxpool"
 
+	"github.com/abhishekatirath/claudetestwebsite/backend/internal/admin"
 	"github.com/abhishekatirath/claudetestwebsite/backend/internal/assessment"
 	"github.com/abhishekatirath/claudetestwebsite/backend/internal/auth"
 	"github.com/abhishekatirath/claudetestwebsite/backend/internal/catalog"
 	"github.com/abhishekatirath/claudetestwebsite/backend/internal/content"
+	"github.com/abhishekatirath/claudetestwebsite/backend/internal/interview"
 	"github.com/abhishekatirath/claudetestwebsite/backend/internal/learner"
 	"github.com/abhishekatirath/claudetestwebsite/backend/internal/platform/httpserver"
 	"github.com/abhishekatirath/claudetestwebsite/backend/internal/platform/ratelimit"
 	"github.com/abhishekatirath/claudetestwebsite/backend/internal/progress"
+	"github.com/abhishekatirath/claudetestwebsite/backend/internal/revision"
 	"github.com/abhishekatirath/claudetestwebsite/backend/internal/testdb"
 )
 
@@ -68,6 +71,8 @@ func (c *Clock) Advance(d time.Duration) {
 type Options struct {
 	// Limiter for register/login/refresh; nil means effectively unlimited.
 	Limiter *ratelimit.Limiter
+	// InviteOnly turns on invite-only registration (Day 60).
+	InviteOnly bool
 }
 
 // New builds the app, skipping the test when TEST_DATABASE_URL is unset.
@@ -79,11 +84,12 @@ func New(t testing.TB, opt Options) *App {
 	if err != nil {
 		t.Fatal(err)
 	}
+	svc.InviteOnly = opt.InviteOnly
 	lim := opt.Limiter
 	if lim == nil {
 		lim = ratelimit.New(time.Millisecond, 1000)
 	}
-	log := slog.New(slog.NewTextHandler(io.Discard, nil))
+	log := slog.New(slog.NewTextHandler(testLog{t}, &slog.HandlerOptions{Level: slog.LevelError}))
 	clock := &Clock{}
 	tracker := &progress.Tracker{Now: clock.Now}
 	h := httpserver.NewRouter(httpserver.Deps{
@@ -96,6 +102,9 @@ func New(t testing.TB, opt Options) *App {
 			learner.NewHandler(pool, log),
 			assessment.NewHandler(pool, log, tracker),
 			progress.NewHandler(pool, log, tracker),
+			revision.NewHandler(pool, log, tracker),
+			admin.NewHandler(pool, log),
+			interview.NewHandler(pool, log, tracker),
 		},
 	})
 	return &App{T: t, Pool: pool, Handler: h, Tokens: tokens, Clock: clock}
@@ -223,4 +232,12 @@ func (a *App) Exec(sql string, args ...any) {
 	if _, err := a.Pool.Exec(context.Background(), sql, args...); err != nil {
 		a.T.Fatalf("exec %q: %v", sql, err)
 	}
+}
+
+// testLog sends server error logs to the test output, so a 500 shows its cause.
+type testLog struct{ t testing.TB }
+
+func (l testLog) Write(p []byte) (int, error) {
+	l.t.Log(string(bytes.TrimSpace(p)))
+	return len(p), nil
 }
