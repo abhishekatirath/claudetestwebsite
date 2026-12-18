@@ -14,6 +14,7 @@ import (
 	"os/signal"
 	"syscall"
 
+	"github.com/abhishekatirath/claudetestwebsite/backend/internal/assessment"
 	"github.com/abhishekatirath/claudetestwebsite/backend/internal/auth"
 	"github.com/abhishekatirath/claudetestwebsite/backend/internal/catalog"
 	"github.com/abhishekatirath/claudetestwebsite/backend/internal/content"
@@ -23,6 +24,7 @@ import (
 	"github.com/abhishekatirath/claudetestwebsite/backend/internal/platform/httpserver"
 	"github.com/abhishekatirath/claudetestwebsite/backend/internal/platform/logging"
 	"github.com/abhishekatirath/claudetestwebsite/backend/internal/platform/migrate"
+	"github.com/abhishekatirath/claudetestwebsite/backend/internal/progress"
 )
 
 // version is set at build time with: go build -ldflags "-X main.version=1.2.3"
@@ -71,6 +73,7 @@ func run() error {
 		return err
 	}
 
+	tracker := progress.New()
 	router := httpserver.NewRouter(httpserver.Deps{
 		Log:         log,
 		DB:          pool,
@@ -82,6 +85,8 @@ func run() error {
 			catalog.NewHandler(pool, log),
 			content.NewHandler(pool, log),
 			learner.NewHandler(pool, log),
+			assessment.NewHandler(pool, log, tracker),
+			progress.NewHandler(pool, log, tracker),
 		},
 	})
 

@@ -48,6 +48,9 @@ type Lesson struct {
 	PublishedAt       *time.Time `json:"publishedAt"`
 }
 
+// StudentLesson is the student view of a published lesson.
+func StudentLesson(l store.Lesson) Lesson { return toLesson(l, false) }
+
 func toLesson(l store.Lesson, staff bool) Lesson {
 	out := Lesson{ID: l.ID, TopicID: l.TopicID, Slug: l.Slug, Title: l.Title, BodyMd: l.BodyMd,
 		LearningLevel: l.LearningLevel, Difficulty: l.Difficulty, LearningObjective: l.LearningObjective,

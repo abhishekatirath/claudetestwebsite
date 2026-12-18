@@ -66,7 +66,7 @@ func (q *Queries) GetTrackByID(ctx context.Context, id uuid.UUID) (Track, error)
 
 const getUserProgress = `-- name: GetUserProgress :one
 SELECT coalesce(up.total_xp, 0)::int AS total_xp,
-       coalesce(up.current_streak, 0)::int AS current_streak,
+       (CASE WHEN up.last_active_date >= current_date - 1 THEN up.current_streak ELSE 0 END)::int AS current_streak,
        coalesce(up.longest_streak, 0)::int AS longest_streak,
        l.level, l.title, l.xp_required,
        coalesce((SELECT min(n.xp_required) FROM levels n WHERE n.level > l.level), l.xp_required)::int AS next_level_xp,

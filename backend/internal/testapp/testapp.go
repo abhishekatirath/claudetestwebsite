@@ -10,18 +10,21 @@ import (
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
+	"sync"
 	"testing"
 	"time"
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgxpool"
 
+	"github.com/abhishekatirath/claudetestwebsite/backend/internal/assessment"
 	"github.com/abhishekatirath/claudetestwebsite/backend/internal/auth"
 	"github.com/abhishekatirath/claudetestwebsite/backend/internal/catalog"
 	"github.com/abhishekatirath/claudetestwebsite/backend/internal/content"
 	"github.com/abhishekatirath/claudetestwebsite/backend/internal/learner"
 	"github.com/abhishekatirath/claudetestwebsite/backend/internal/platform/httpserver"
 	"github.com/abhishekatirath/claudetestwebsite/backend/internal/platform/ratelimit"
+	"github.com/abhishekatirath/claudetestwebsite/backend/internal/progress"
 	"github.com/abhishekatirath/claudetestwebsite/backend/internal/testdb"
 )
 
@@ -37,6 +40,28 @@ type App struct {
 	Pool    *pgxpool.Pool
 	Handler http.Handler
 	Tokens  *auth.TokenIssuer
+	// Clock controls the time seen by XP, streak, mission and test rules.
+	Clock *Clock
+}
+
+// Clock is a test clock: the real time plus an offset.
+type Clock struct {
+	mu     sync.Mutex
+	offset time.Duration
+}
+
+// Now returns the shifted time.
+func (c *Clock) Now() time.Time {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return time.Now().Add(c.offset)
+}
+
+// Advance moves the clock forward.
+func (c *Clock) Advance(d time.Duration) {
+	c.mu.Lock()
+	c.offset += d
+	c.mu.Unlock()
 }
 
 // Options tweak the app for a test.
@@ -59,6 +84,8 @@ func New(t testing.TB, opt Options) *App {
 		lim = ratelimit.New(time.Millisecond, 1000)
 	}
 	log := slog.New(slog.NewTextHandler(io.Discard, nil))
+	clock := &Clock{}
+	tracker := &progress.Tracker{Now: clock.Now}
 	h := httpserver.NewRouter(httpserver.Deps{
 		Log: log, DB: pool, Build: httpserver.BuildInfo{Version: "test", Env: "test"},
 		CORSOrigins: []string{"http://localhost:5173"}, Tokens: tokens,
@@ -67,9 +94,11 @@ func New(t testing.TB, opt Options) *App {
 			catalog.NewHandler(pool, log),
 			content.NewHandler(pool, log),
 			learner.NewHandler(pool, log),
+			assessment.NewHandler(pool, log, tracker),
+			progress.NewHandler(pool, log, tracker),
 		},
 	})
-	return &App{T: t, Pool: pool, Handler: h, Tokens: tokens}
+	return &App{T: t, Pool: pool, Handler: h, Tokens: tokens, Clock: clock}
 }
 
 // Request is one call to the API.

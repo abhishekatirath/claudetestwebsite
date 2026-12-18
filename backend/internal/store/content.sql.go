@@ -90,7 +90,7 @@ func (q *Queries) CreateLesson(ctx context.Context, arg CreateLessonParams) (Les
 const createQuestion = `-- name: CreateQuestion :one
 INSERT INTO questions (type_code, stem_md, marks_hint, difficulty, learning_level, learning_objective, units, source_id, author_id)
 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
-RETURNING id, type_code, stem_md, marks_hint, difficulty, learning_level, learning_objective, units, language, passage_id, source_id, exam_year, is_official_pyq, copyright_status, author_id, review_status, version, published_at, created_at, updated_at
+RETURNING id, type_code, stem_md, marks_hint, difficulty, learning_level, learning_objective, units, language, passage_id, source_id, exam_year, is_official_pyq, copyright_status, author_id, review_status, version, published_at, created_at, updated_at, rating, rating_answers
 `
 
 type CreateQuestionParams struct {
@@ -139,6 +139,8 @@ func (q *Queries) CreateQuestion(ctx context.Context, arg CreateQuestionParams) 
 		&i.PublishedAt,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+		&i.Rating,
+		&i.RatingAnswers,
 	)
 	return i, err
 }
@@ -284,7 +286,7 @@ func (q *Queries) GetPublishedLesson(ctx context.Context, id uuid.UUID) (Lesson,
 }
 
 const getPublishedQuestion = `-- name: GetPublishedQuestion :one
-SELECT id, type_code, stem_md, marks_hint, difficulty, learning_level, learning_objective, units, language, passage_id, source_id, exam_year, is_official_pyq, copyright_status, author_id, review_status, version, published_at, created_at, updated_at FROM questions WHERE id = $1 AND review_status = 'published'
+SELECT id, type_code, stem_md, marks_hint, difficulty, learning_level, learning_objective, units, language, passage_id, source_id, exam_year, is_official_pyq, copyright_status, author_id, review_status, version, published_at, created_at, updated_at, rating, rating_answers FROM questions WHERE id = $1 AND review_status = 'published'
 `
 
 func (q *Queries) GetPublishedQuestion(ctx context.Context, id uuid.UUID) (Question, error) {
@@ -311,12 +313,14 @@ func (q *Queries) GetPublishedQuestion(ctx context.Context, id uuid.UUID) (Quest
 		&i.PublishedAt,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+		&i.Rating,
+		&i.RatingAnswers,
 	)
 	return i, err
 }
 
 const getQuestion = `-- name: GetQuestion :one
-SELECT id, type_code, stem_md, marks_hint, difficulty, learning_level, learning_objective, units, language, passage_id, source_id, exam_year, is_official_pyq, copyright_status, author_id, review_status, version, published_at, created_at, updated_at FROM questions WHERE id = $1
+SELECT id, type_code, stem_md, marks_hint, difficulty, learning_level, learning_objective, units, language, passage_id, source_id, exam_year, is_official_pyq, copyright_status, author_id, review_status, version, published_at, created_at, updated_at, rating, rating_answers FROM questions WHERE id = $1
 `
 
 func (q *Queries) GetQuestion(ctx context.Context, id uuid.UUID) (Question, error) {
@@ -343,6 +347,8 @@ func (q *Queries) GetQuestion(ctx context.Context, id uuid.UUID) (Question, erro
 		&i.PublishedAt,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+		&i.Rating,
+		&i.RatingAnswers,
 	)
 	return i, err
 }
@@ -620,7 +626,7 @@ func (q *Queries) ListQuestionTopicIDs(ctx context.Context, questionID uuid.UUID
 }
 
 const listQuestionsForStaff = `-- name: ListQuestionsForStaff :many
-SELECT q.id, q.type_code, q.stem_md, q.marks_hint, q.difficulty, q.learning_level, q.learning_objective, q.units, q.language, q.passage_id, q.source_id, q.exam_year, q.is_official_pyq, q.copyright_status, q.author_id, q.review_status, q.version, q.published_at, q.created_at, q.updated_at FROM questions q
+SELECT q.id, q.type_code, q.stem_md, q.marks_hint, q.difficulty, q.learning_level, q.learning_objective, q.units, q.language, q.passage_id, q.source_id, q.exam_year, q.is_official_pyq, q.copyright_status, q.author_id, q.review_status, q.version, q.published_at, q.created_at, q.updated_at, q.rating, q.rating_answers FROM questions q
 WHERE ($1::review_status IS NULL OR q.review_status = $1)
   AND ($2::uuid IS NULL OR EXISTS (
         SELECT 1 FROM question_topics qt WHERE qt.question_id = q.id AND qt.topic_id = $2))
@@ -673,6 +679,8 @@ func (q *Queries) ListQuestionsForStaff(ctx context.Context, arg ListQuestionsFo
 			&i.PublishedAt,
 			&i.CreatedAt,
 			&i.UpdatedAt,
+			&i.Rating,
+			&i.RatingAnswers,
 		); err != nil {
 			return nil, err
 		}
@@ -720,7 +728,7 @@ func (q *Queries) SetLessonStatus(ctx context.Context, arg SetLessonStatusParams
 }
 
 const setQuestionStatus = `-- name: SetQuestionStatus :one
-UPDATE questions SET review_status = $2 WHERE id = $1 RETURNING id, type_code, stem_md, marks_hint, difficulty, learning_level, learning_objective, units, language, passage_id, source_id, exam_year, is_official_pyq, copyright_status, author_id, review_status, version, published_at, created_at, updated_at
+UPDATE questions SET review_status = $2 WHERE id = $1 RETURNING id, type_code, stem_md, marks_hint, difficulty, learning_level, learning_objective, units, language, passage_id, source_id, exam_year, is_official_pyq, copyright_status, author_id, review_status, version, published_at, created_at, updated_at, rating, rating_answers
 `
 
 type SetQuestionStatusParams struct {
@@ -752,6 +760,8 @@ func (q *Queries) SetQuestionStatus(ctx context.Context, arg SetQuestionStatusPa
 		&i.PublishedAt,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+		&i.Rating,
+		&i.RatingAnswers,
 	)
 	return i, err
 }
@@ -817,7 +827,7 @@ UPDATE questions SET
   stem_md = $2, marks_hint = $3, difficulty = $4, learning_level = $5,
   learning_objective = $6, units = $7, review_status = 'draft'
 WHERE id = $1
-RETURNING id, type_code, stem_md, marks_hint, difficulty, learning_level, learning_objective, units, language, passage_id, source_id, exam_year, is_official_pyq, copyright_status, author_id, review_status, version, published_at, created_at, updated_at
+RETURNING id, type_code, stem_md, marks_hint, difficulty, learning_level, learning_objective, units, language, passage_id, source_id, exam_year, is_official_pyq, copyright_status, author_id, review_status, version, published_at, created_at, updated_at, rating, rating_answers
 `
 
 type UpdateQuestionParams struct {
@@ -862,6 +872,8 @@ func (q *Queries) UpdateQuestion(ctx context.Context, arg UpdateQuestionParams) 
 		&i.PublishedAt,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+		&i.Rating,
+		&i.RatingAnswers,
 	)
 	return i, err
 }

@@ -466,9 +466,7 @@ func (h *Handler) studentQuestion(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	ctx := r.Context()
-	q := store.New(h.pool)
-	qn, err := q.GetPublishedQuestion(ctx, id)
+	out, err := LoadStudentQuestion(r.Context(), store.New(h.pool), id)
 	if errors.Is(err, pgx.ErrNoRows) {
 		httpx.Error(w, http.StatusNotFound, "question_not_found", "Question not found.")
 		return
@@ -477,15 +475,23 @@ func (h *Handler) studentQuestion(w http.ResponseWriter, r *http.Request) {
 		h.fail(w, "get question", err)
 		return
 	}
+	httpx.JSON(w, http.StatusOK, out)
+}
+
+// LoadStudentQuestion loads a published question without its answer key.
+// It returns pgx.ErrNoRows when the question is not published.
+func LoadStudentQuestion(ctx context.Context, q *store.Queries, id uuid.UUID) (StudentQuestion, error) {
+	qn, err := q.GetPublishedQuestion(ctx, id)
+	if err != nil {
+		return StudentQuestion{}, err
+	}
 	opts, err := q.ListQuestionOptions(ctx, id)
 	if err != nil {
-		h.fail(w, "get question", err)
-		return
+		return StudentQuestion{}, err
 	}
 	topics, err := q.ListQuestionTopicIDs(ctx, id)
 	if err != nil {
-		h.fail(w, "get question", err)
-		return
+		return StudentQuestion{}, err
 	}
 	out := StudentQuestion{ID: qn.ID, Type: qn.TypeCode, StemMd: qn.StemMd, Units: textPtr(qn.Units),
 		MarksHint: numPtr(qn.MarksHint), Difficulty: qn.Difficulty, TopicIDs: topics,
@@ -493,7 +499,7 @@ func (h *Handler) studentQuestion(w http.ResponseWriter, r *http.Request) {
 	for _, o := range opts {
 		out.Options = append(out.Options, StudentOption{ID: o.ID, Label: o.Label, BodyMd: o.BodyMd})
 	}
-	httpx.JSON(w, http.StatusOK, out)
+	return out, nil
 }
 
 func (h *Handler) respondStaffQuestion(w http.ResponseWriter, r *http.Request, id uuid.UUID, status int) {

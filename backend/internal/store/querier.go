@@ -12,16 +12,34 @@ import (
 
 type Querier interface {
 	AddQuestionTopic(ctx context.Context, arg AddQuestionTopicParams) error
+	AddTestQuestion(ctx context.Context, arg AddTestQuestionParams) error
 	AddUserRole(ctx context.Context, arg AddUserRoleParams) error
+	AddXPToProgress(ctx context.Context, arg AddXPToProgressParams) (UserProgress, error)
+	AwardBadge(ctx context.Context, arg AwardBadgeParams) (int64, error)
+	CompleteLesson(ctx context.Context, arg CompleteLessonParams) (LessonProgress, error)
+	CreateAttempt(ctx context.Context, arg CreateAttemptParams) (TestAttempt, error)
 	CreateExam(ctx context.Context, arg CreateExamParams) (Exam, error)
 	CreateLesson(ctx context.Context, arg CreateLessonParams) (Lesson, error)
 	CreateQuestion(ctx context.Context, arg CreateQuestionParams) (Question, error)
 	CreateStudentProfile(ctx context.Context, userID uuid.UUID) error
+	CreateTest(ctx context.Context, arg CreateTestParams) (Test, error)
 	CreateUser(ctx context.Context, arg CreateUserParams) (User, error)
+	DeleteAttemptResponse(ctx context.Context, arg DeleteAttemptResponseParams) error
 	DeleteNumericAnswer(ctx context.Context, questionID uuid.UUID) error
 	DeleteQuestionOptions(ctx context.Context, questionID uuid.UUID) error
 	DeleteQuestionTopics(ctx context.Context, questionID uuid.UUID) error
+	EnsureUserProgress(ctx context.Context, userID uuid.UUID) error
 	ExamOffersLevel(ctx context.Context, arg ExamOffersLevelParams) (bool, error)
+	FindOpenAttempt(ctx context.Context, arg FindOpenAttemptParams) (TestAttempt, error)
+	FinishAttempt(ctx context.Context, arg FinishAttemptParams) (TestAttempt, error)
+	GetActiveMasteryConfig(ctx context.Context) (MasteryConfig, error)
+	GetAttemptWithTest(ctx context.Context, id uuid.UUID) (GetAttemptWithTestRow, error)
+	GetBadgeStats(ctx context.Context, userID uuid.UUID) (GetBadgeStatsRow, error)
+	GetChapter(ctx context.Context, id uuid.UUID) (Chapter, error)
+	// Same rule as the subject map: the first chapter is open; a later chapter
+	// opens when the previous chapter's average topic mastery reaches its
+	// threshold.
+	GetChapterUnlockInfo(ctx context.Context, arg GetChapterUnlockInfoParams) (GetChapterUnlockInfoRow, error)
 	GetCurrentSyllabus(ctx context.Context, examID uuid.UUID) (Syllabi, error)
 	GetDefaultSource(ctx context.Context) (Source, error)
 	GetEducationLevelByID(ctx context.Context, id uuid.UUID) (EducationLevel, error)
@@ -29,57 +47,109 @@ type Querier interface {
 	GetExamBySlug(ctx context.Context, slug string) (Exam, error)
 	GetLatestExplanation(ctx context.Context, questionID uuid.UUID) (QuestionExplanation, error)
 	GetLesson(ctx context.Context, id uuid.UUID) (Lesson, error)
+	GetLessonProgress(ctx context.Context, arg GetLessonProgressParams) (LessonProgress, error)
 	GetNumericAnswer(ctx context.Context, questionID uuid.UUID) (QuestionNumericAnswer, error)
+	GetPrimaryTopic(ctx context.Context, questionID uuid.UUID) (GetPrimaryTopicRow, error)
+	GetProfileTimeZone(ctx context.Context, userID uuid.UUID) (GetProfileTimeZoneRow, error)
 	GetPublishedLesson(ctx context.Context, id uuid.UUID) (Lesson, error)
 	GetPublishedQuestion(ctx context.Context, id uuid.UUID) (Question, error)
 	GetQuestion(ctx context.Context, id uuid.UUID) (Question, error)
+	GetQuestionKeyInfo(ctx context.Context, id uuid.UUID) (GetQuestionKeyInfoRow, error)
+	GetQuestionRating(ctx context.Context, id uuid.UUID) (GetQuestionRatingRow, error)
 	// Days 12-13: questions, answers, explanations and lessons.
 	GetQuestionTypes(ctx context.Context) ([]QuestionType, error)
 	GetRefreshTokenByHash(ctx context.Context, tokenHash []byte) (RefreshToken, error)
+	GetRevision(ctx context.Context, arg GetRevisionParams) (RevisionSchedule, error)
+	GetScoringRule(ctx context.Context, id uuid.UUID) (ScoringRule, error)
+	GetScoringRuleForExam(ctx context.Context, examID uuid.NullUUID) (ScoringRule, error)
 	GetStudentProfile(ctx context.Context, userID uuid.UUID) (StudentProfile, error)
 	// Day 11: subjects, chapters and topics.
 	GetSubjectBySlug(ctx context.Context, slug string) (Subject, error)
+	GetSubjectForChapter(ctx context.Context, id uuid.UUID) (uuid.UUID, error)
+	GetTopicChapter(ctx context.Context, id uuid.UUID) (uuid.UUID, error)
 	GetTopicDetail(ctx context.Context, id uuid.UUID) (GetTopicDetailRow, error)
+	GetTopicInfo(ctx context.Context, id uuid.UUID) (GetTopicInfoRow, error)
 	GetTopicMastery(ctx context.Context, arg GetTopicMasteryParams) (GetTopicMasteryRow, error)
 	GetTrackByID(ctx context.Context, id uuid.UUID) (Track, error)
 	GetUserByEmail(ctx context.Context, email string) (User, error)
 	GetUserByID(ctx context.Context, id uuid.UUID) (User, error)
 	// XP and level are read-only here; they only change through XP rules (Day 31).
 	GetUserProgress(ctx context.Context, id uuid.UUID) (GetUserProgressRow, error)
+	// Days 31-41: XP, levels, streaks, badges, missions, mastery and ratings.
+	GetXPRule(ctx context.Context, code string) (XpRule, error)
 	InsertAuditEntry(ctx context.Context, arg InsertAuditEntryParams) error
 	InsertAuditLog(ctx context.Context, arg InsertAuditLogParams) error
 	InsertExplanation(ctx context.Context, arg InsertExplanationParams) error
+	InsertMistake(ctx context.Context, arg InsertMistakeParams) error
 	InsertNumericAnswer(ctx context.Context, arg InsertNumericAnswerParams) error
 	InsertQuestionOption(ctx context.Context, arg InsertQuestionOptionParams) error
 	InsertRefreshToken(ctx context.Context, arg InsertRefreshTokenParams) (uuid.UUID, error)
+	InsertResponse(ctx context.Context, arg InsertResponseParams) (Response, error)
+	InsertUserMission(ctx context.Context, arg InsertUserMissionParams) error
+	InsertXP(ctx context.Context, arg InsertXPParams) (int64, error)
+	ListActiveBadges(ctx context.Context) ([]Badge, error)
+	ListAttemptResponses(ctx context.Context, attemptID uuid.NullUUID) ([]Response, error)
+	ListBadgeCatalogue(ctx context.Context, userID uuid.UUID) ([]ListBadgeCatalogueRow, error)
+	ListBossDefeats(ctx context.Context, userID uuid.UUID) ([]ListBossDefeatsRow, error)
+	ListChapterPublishedQuestions(ctx context.Context, chapterID uuid.UUID) ([]ListChapterPublishedQuestionsRow, error)
 	ListChaptersBySubject(ctx context.Context, subjectID uuid.UUID) ([]Chapter, error)
+	ListCompletedLessonIDs(ctx context.Context, arg ListCompletedLessonIDsParams) ([]uuid.UUID, error)
+	ListCorrectOptionIDs(ctx context.Context, questionID uuid.UUID) ([]uuid.UUID, error)
 	ListEducationLevels(ctx context.Context) ([]EducationLevel, error)
 	ListExamLevels(ctx context.Context, examID uuid.UUID) ([]EducationLevel, error)
 	// Subjects in an exam's current syllabus.
 	ListExamSubjects(ctx context.Context, examID uuid.UUID) ([]ListExamSubjectsRow, error)
 	ListExams(ctx context.Context, includeInactive bool) ([]Exam, error)
 	ListLessonsForStaff(ctx context.Context, arg ListLessonsForStaffParams) ([]Lesson, error)
+	ListMissionTemplates(ctx context.Context) ([]MissionTemplate, error)
+	ListOptionIDs(ctx context.Context, questionID uuid.UUID) ([]uuid.UUID, error)
+	// Published questions for a topic with what this student did on them.
+	ListPracticeCandidates(ctx context.Context, arg ListPracticeCandidatesParams) ([]ListPracticeCandidatesRow, error)
 	ListPublishedLessonsByTopic(ctx context.Context, topicID uuid.UUID) ([]ListPublishedLessonsByTopicRow, error)
 	ListQuestionOptions(ctx context.Context, questionID uuid.UUID) ([]QuestionOption, error)
 	ListQuestionTopicIDs(ctx context.Context, questionID uuid.UUID) ([]uuid.UUID, error)
 	ListQuestionsForStaff(ctx context.Context, arg ListQuestionsForStaffParams) ([]Question, error)
+	ListRecentXP(ctx context.Context, userID uuid.UUID) ([]XpTransaction, error)
+	ListRevisionDue(ctx context.Context, arg ListRevisionDueParams) ([]ListRevisionDueRow, error)
 	ListSyllabusSubjects(ctx context.Context, syllabusID uuid.UUID) ([]ListSyllabusSubjectsRow, error)
+	ListTestQuestions(ctx context.Context, testID uuid.UUID) ([]ListTestQuestionsRow, error)
 	ListTopicMasteryForSubject(ctx context.Context, arg ListTopicMasteryForSubjectParams) ([]ListTopicMasteryForSubjectRow, error)
+	ListTopicPublishedQuestions(ctx context.Context, topicID uuid.UUID) ([]ListTopicPublishedQuestionsRow, error)
+	// Day 39: a student's performance per topic.
+	ListTopicStats(ctx context.Context, arg ListTopicStatsParams) ([]ListTopicStatsRow, error)
 	ListTopicsBySubject(ctx context.Context, subjectID uuid.UUID) ([]Topic, error)
 	ListTracks(ctx context.Context, examID uuid.UUID) ([]Track, error)
+	ListUserBadges(ctx context.Context, userID uuid.UUID) ([]ListUserBadgesRow, error)
+	ListUserMissions(ctx context.Context, arg ListUserMissionsParams) ([]ListUserMissionsRow, error)
 	ListUserRoles(ctx context.Context, userID uuid.UUID) ([]string, error)
+	LockStudentTopicRating(ctx context.Context, arg LockStudentTopicRatingParams) (StudentTopicRating, error)
+	LockTopicMastery(ctx context.Context, arg LockTopicMasteryParams) (TopicMastery, error)
+	LockUserProgress(ctx context.Context, userID uuid.UUID) (UserProgress, error)
+	RecordBossDefeat(ctx context.Context, arg RecordBossDefeatParams) (int64, error)
 	RevokeAllUserTokens(ctx context.Context, userID uuid.UUID) error
 	RevokeRefreshToken(ctx context.Context, arg RevokeRefreshTokenParams) (int64, error)
 	RevokeTokenFamily(ctx context.Context, familyID uuid.UUID) error
+	SaveAttemptResponse(ctx context.Context, arg SaveAttemptResponseParams) (Response, error)
 	SetLessonStatus(ctx context.Context, arg SetLessonStatusParams) (Lesson, error)
+	SetQuestionRating(ctx context.Context, arg SetQuestionRatingParams) error
 	SetQuestionStatus(ctx context.Context, arg SetQuestionStatusParams) (Question, error)
+	SetResponseResult(ctx context.Context, arg SetResponseResultParams) error
+	SetStreak(ctx context.Context, arg SetStreakParams) error
+	// Days 22-29: lesson progress, practice, tests and scoring.
+	StartLesson(ctx context.Context, arg StartLessonParams) (LessonProgress, error)
+	SumXPSince(ctx context.Context, arg SumXPSinceParams) (int32, error)
 	TopicsExist(ctx context.Context, ids []uuid.UUID) (int32, error)
 	TouchLastLogin(ctx context.Context, id uuid.UUID) error
+	UpdateAttemptState(ctx context.Context, arg UpdateAttemptStateParams) error
 	UpdateExam(ctx context.Context, arg UpdateExamParams) (Exam, error)
 	UpdateLesson(ctx context.Context, arg UpdateLessonParams) (Lesson, error)
+	UpdateMissionProgress(ctx context.Context, arg UpdateMissionProgressParams) (UserMission, error)
 	UpdateQuestion(ctx context.Context, arg UpdateQuestionParams) (Question, error)
 	// Days 16-18: the student's own profile and progress.
 	UpdateStudentProfile(ctx context.Context, arg UpdateStudentProfileParams) (StudentProfile, error)
+	UpsertRevision(ctx context.Context, arg UpsertRevisionParams) error
+	UpsertStudentTopicRating(ctx context.Context, arg UpsertStudentTopicRatingParams) error
+	UpsertTopicMastery(ctx context.Context, arg UpsertTopicMasteryParams) (TopicMastery, error)
 }
 
 var _ Querier = (*Queries)(nil)

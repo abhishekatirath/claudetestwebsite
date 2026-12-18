@@ -99,6 +99,13 @@ type Badge struct {
 	IsActive    bool
 }
 
+type BossDefeat struct {
+	UserID     uuid.UUID
+	ChapterID  uuid.UUID
+	AttemptID  uuid.UUID
+	DefeatedAt time.Time
+}
+
 type Chapter struct {
 	ID                     uuid.UUID
 	SubjectID              uuid.UUID
@@ -184,6 +191,13 @@ type Lesson struct {
 	UpdatedAt         time.Time
 }
 
+type LessonProgress struct {
+	UserID      uuid.UUID
+	LessonID    uuid.UUID
+	StartedAt   time.Time
+	CompletedAt *time.Time
+}
+
 type Level struct {
 	Level      int32
 	XpRequired int32
@@ -258,6 +272,8 @@ type Question struct {
 	PublishedAt       *time.Time
 	CreatedAt         time.Time
 	UpdatedAt         time.Time
+	Rating            pgtype.Float8
+	RatingAnswers     int32
 }
 
 type QuestionExplanation struct {
@@ -395,6 +411,14 @@ type StudentProfile struct {
 	UpdatedAt        time.Time
 }
 
+type StudentTopicRating struct {
+	UserID    uuid.UUID
+	TopicID   uuid.UUID
+	Rating    float64
+	Answers   int32
+	UpdatedAt time.Time
+}
+
 type Subject struct {
 	ID          uuid.UUID
 	Slug        string
@@ -441,6 +465,9 @@ type Test struct {
 	OpensAt       *time.Time
 	ClosesAt      *time.Time
 	CreatedAt     time.Time
+	ChapterID     uuid.NullUUID
+	PassFraction  pgtype.Numeric
+	CreatedFor    uuid.NullUUID
 }
 
 type TestAttempt struct {
