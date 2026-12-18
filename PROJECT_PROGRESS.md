@@ -10,7 +10,7 @@ Status key: ✅ done · ⏳ in progress · ⬜ not started · ⚠️ blocked
 
 - Created the monorepo layout: `backend/` (cmd, internal modules, db migrations/queries), `frontend/src/` feature folders, `api/openapi.yaml`, `content/`, `scripts/`, `.github/workflows/`.
 - Added `.gitignore` (blocks `.env`, keys, dumps), `.gitattributes`, `.editorconfig`, `.env.example` (placeholders only), `docker-compose.yml` (PostgreSQL 16 + Mailpit), `CONTRIBUTING.md`.
-- Initialised git on `main`; private GitHub repository `engineering-quest` (see README).
+- Initialised git on `main` and pushed to https://github.com/abhishekatirath/claudetestwebsite (repository is currently public; decision D-04 proposed private).
 - Checks: `docker compose config` validates; `git check-ignore .env` confirms secrets are ignored.
 - Known issue: Docker and the tools on the product owner's PC are not verified yet (Day 4).
 - Next: Day 4, install and configure Go, Node, PostgreSQL and tools.
