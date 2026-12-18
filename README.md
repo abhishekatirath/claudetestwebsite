@@ -9,7 +9,7 @@ question formats.
 
 ## Status
 
-Day 20 of 90 complete: students can sign up, choose exam and level, and explore the Geotechnical Engineering map and topics; question and lesson authoring APIs are ready for expert-reviewed content. Lesson viewer and practice next. See
+Day 41 of 90 complete (49 remaining): lessons, adaptive practice (MCQ, MSQ, numerical), GATE-style timed tests with results, XP, levels, badges, daily missions, streaks, topic mastery and an explorable 3D world where Oscar walks to places to learn and fight region bosses. Real engineering content still waits for expert review; `cmd/devseed` adds labelled demo placeholders for trying the screens. Next: adaptive practice and the Mistake Library (Day 42). See
 [PROJECT_PROGRESS.md](PROJECT_PROGRESS.md).
 
 ## Documents
@@ -65,6 +65,10 @@ Docker needs CPU virtualization (Intel VT-x / AMD SVM) enabled in BIOS and WSL i
 4. Run the API: `cd backend` then `go run ./cmd/api` (it creates the tables on first start), and open http://localhost:8080/readyz and http://localhost:8080/api/v1/exams. See [backend/README.md](backend/README.md).
 
 5. Run the web app: `cd frontend`, `npm install` (first time), `npm run dev`, open http://localhost:5173. See [frontend/README.md](frontend/README.md).
+
+6. Optional, to try practice, tests and the world before real content exists: from `backend`, run `go run ./cmd/devseed`. It adds clearly labelled "[DEMO — not real content]" arithmetic questions and placeholder lessons to region 1. Remove them with `go run ./cmd/devseed remove`. It refuses to run when `APP_ENV=production`.
+
+7. Optional, the end-to-end browser test (needs steps 4–6 running): `cd e2e`, `npm install`, `npx playwright install chromium` (first time), then `E2E_BASE_URL=http://localhost:5173 npx playwright test`.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for branch and commit rules.
 

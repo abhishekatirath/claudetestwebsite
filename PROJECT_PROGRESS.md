@@ -1,10 +1,29 @@
 # PROJECT_PROGRESS — Engineering Quest
 
-**Days complete: 20 of 90 · Days remaining: 70** · Current: Days 11–20 done, waiting for approval to start Day 21.
+**Days complete: 41 of 90 · Days remaining: 49** · Current: Days 21–41 done, waiting for approval to start Day 42.
 
 Status key: ✅ done · ⏳ in progress · ⬜ not started · ⚠️ blocked
 
 ## Day log
+
+### Days 21–41 — Learning engine, game layer and 3D world ✅
+
+- Day 21: phone layout checked on every new screen at 390 px (no sideways scrolling); phone bottom bar is now Dashboard, World, Missions, Tests, Profile; the timed test runs full screen with its question palette in a bottom sheet on phones.
+- Day 22: lesson viewer with Markdown, tables and formulas (KaTeX; raw HTML is never rendered). Opening a lesson starts it on the server; "Mark complete" unlocks after the lesson's minimum reading time and pays XP once.
+- Days 23–26: practice one question at a time. Single-answer MCQ (radio), multiple-answer MCQ (checkboxes, exact set only, no partial marks) and numerical answers (number box, accepted range). Answers are checked only on the server; the correct answer and explanation are sent after answering. Every question is labelled "Practice question, not an official GATE question".
+- Days 27–29: timed topic tests (up to 10 questions) built per student from published questions: countdown on the server's clock, GATE-style palette (not visited / not answered / answered / marked for review), Save & next, Mark for review, Clear, in-page submit confirmation, autosave, automatic submission when time runs out. Scoring uses the exam's rule: wrong single-answer MCQ loses 1/3 of its marks, MSQ and numerical have no negative marks. Result page with score, accuracy, time and a review of every question with explanations.
+- Day 30: end-to-end browser test (`e2e/`, Playwright) on desktop and phone: sign up → setup → world → lesson → practice → timed test → result → badges, with no console errors, no overflow and nothing in localStorage. Runs in GitHub Actions (`e2e` workflow).
+- Day 31: XP ledger (append-only), levels, daily cap and 72-hour repeat rule for correct answers; XP for lessons, tests (scaled by score), missions, mastery and bosses. `GET /me/xp`.
+- Day 32: 11 badges checked by the server after every action; Achievements page. `GET /me/badges`.
+- Days 33–35: 3D world (`/app/world`, React Three Fiber, loaded only when opened): Oscar (original character built from simple shapes), keyboard (WASD/arrows), click or tap to walk, follow camera; one region per chapter from the API, topic places on a ring, locked regions are solid; walk up to a place and press E (or tap) to open lessons, practice or a topic test.
+- Day 36: daily missions (4 per day in the student's time zone) and streaks; HUD in the world; Daily Missions page. `GET /me/missions`.
+- Day 37: region bosses: a 15-question timed challenge from the whole chapter; 60% defeats the boss (100 XP once, Gatekeeper badge). `POST /chapters/{id}/boss`, `GET /me/bosses`.
+- Day 38: pixel ratio capped for phones, on-screen joystick, reduced-motion support (no camera swing or bobbing), list view of the whole world (automatic when WebGL is missing, and for screen readers).
+- Day 39: every answer stored with time taken; wrong answers recorded as mistakes; revision dates set from mastery (1/3/7/15/30 days). `GET /me/stats`.
+- Day 40: topic mastery with the D-10 weights (60% recent 10 answers, 25% overall, 15% speed) multiplied by a confidence factor (attempts ÷ 10, max 1) so a few lucky answers do not count as mastery; mastered at 80% after at least 15 answers. Mastery unlocks the next region.
+- Day 41: Elo-style ratings without any AI service: each student has a rating per topic (starts at 1000), each question a rating (starts from its difficulty). Practice picks a missed question again after an hour, otherwise the question the student should get right about 70% of the time.
+- Demo content: `go run ./cmd/devseed` adds clearly labelled "[DEMO — not real content]" arithmetic questions and placeholder lessons to region 1 so the screens can be tried; `go run ./cmd/devseed remove` deletes them. It refuses to run in production. No engineering content was written; real content waits for Abhilasha's review (D-08).
+- Tests: backend 11 packages pass with a real database and the race detector (new: assessment flow, scoring, deadlines, bosses, missions, streaks, mastery unlocking, devseed); 52 frontend tests; lint, type check, build; e2e passes on desktop and phone.
 
 ### Days 15–20 — Student screens ✅
 
@@ -162,42 +181,42 @@ Status key: ✅ done · ⏳ in progress · ⬜ not started · ⚠️ blocked
 | 18 | Education-level selection | ✅ |
 | 19 | Subject map | ✅ |
 | 20 | Topic details | ✅ |
-| 21 | Responsive mobile layout | ⬜ |
+| 21 | Responsive mobile layout | ✅ |
 
 ### Days 22–30: Learning and test engine
 
 | Day | Task | Status |
 |---|---|---|
-| 22 | Lesson viewer | ⬜ |
-| 23 | Practice interface | ⬜ |
-| 24 | Single-answer MCQ | ⬜ |
-| 25 | Multiple-answer MCQ | ⬜ |
-| 26 | Numerical-answer questions | ⬜ |
-| 27 | Timer and question navigation | ⬜ |
-| 28 | Answer evaluation and explanations | ⬜ |
-| 29 | Test result and scoring | ⬜ |
-| 30 | End-to-end learning flow test | ⬜ |
+| 22 | Lesson viewer | ✅ |
+| 23 | Practice interface | ✅ |
+| 24 | Single-answer MCQ | ✅ |
+| 25 | Multiple-answer MCQ | ✅ |
+| 26 | Numerical-answer questions | ✅ |
+| 27 | Timer and question navigation | ✅ |
+| 28 | Answer evaluation and explanations | ✅ |
+| 29 | Test result and scoring | ✅ |
+| 30 | End-to-end learning flow test | ✅ |
 
 ### Days 31–38: Gamification and 3D world
 
 | Day | Task | Status |
 |---|---|---|
-| 31 | XP system, XP transactions and levels | ⬜ |
-| 32 | Badges and achievements | ⬜ |
-| 33 | 3D world foundation: scene, Oscar, movement, camera, keyboard + touch | ⬜ |
-| 34 | World map from the API: Geotechnical region and topic places | ⬜ |
-| 35 | Walk to a place to open lesson, practice or test | ⬜ |
-| 36 | Daily missions and streaks in the world | ⬜ |
-| 37 | Zone bosses (topic tests) as world events | ⬜ |
-| 38 | 3D performance, phone controls, 2D fallback map, accessibility | ⬜ |
+| 31 | XP system, XP transactions and levels | ✅ |
+| 32 | Badges and achievements | ✅ |
+| 33 | 3D world foundation: scene, Oscar, movement, camera, keyboard + touch | ✅ |
+| 34 | World map from the API: Geotechnical region and topic places | ✅ |
+| 35 | Walk to a place to open lesson, practice or test | ✅ |
+| 36 | Daily missions and streaks in the world | ✅ |
+| 37 | Zone bosses (topic tests) as world events | ✅ |
+| 38 | 3D performance, phone controls, 2D fallback map, accessibility | ✅ |
 
 ### Days 39–45: Personalisation and adaptive difficulty
 
 | Day | Task | Status |
 |---|---|---|
-| 39 | Store student performance | ⬜ |
-| 40 | Topic mastery calculation | ⬜ |
-| 41 | Adaptive difficulty ratings (student skill and question difficulty) | ⬜ |
+| 39 | Store student performance | ✅ |
+| 40 | Topic mastery calculation | ✅ |
+| 41 | Adaptive difficulty ratings (student skill and question difficulty) | ✅ |
 | 42 | Adaptive practice and Mistake Library | ⬜ |
 | 43 | Spaced revision with formula and graph cards | ⬜ |
 | 44 | Weak-topic recommendations and progress dashboard | ⬜ |

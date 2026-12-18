@@ -13,7 +13,7 @@ I have chosen a sensible default for each. Reply "approve all" or name the ones 
 | D-07 | Syllabus source | Use the official GATE CE syllabus PDF for the target year (likely GATE 2027); summaries used on Day 1 | Content coverage |
 | D-08 | Subject-matter reviewer | **Answered 18 Dec 2026: Abhilasha** reviews and approves all technical content (lessons, questions, explanations, syllabus mapping) before publication | Nothing publishes without the reviewer's approval |
 | D-09 | GATE scoring defaults | MCQ −1/3 and −2/3 negative marks; MSQ and NAT no negative; no partial marks for MSQ | Stored as data, easy to change |
-| D-10 | Mastery formula v1 | 60% recent accuracy (last 10), 25% overall accuracy, 15% speed; "mastered" at ≥ 80% with ≥ 15 attempts | Unlocks and recommendations |
+| D-10 | Mastery formula v1 | 60% recent accuracy (last 10), 25% overall accuracy, 15% speed (full marks up to the expected time, zero at twice it), multiplied by a confidence factor min(1, attempts ÷ 10) added on Day 40; "mastered" at ≥ 80% with ≥ 15 attempts | Unlocks and recommendations |
 | D-11 | Leaderboard privacy | Show display name only, students can opt out | Student privacy |
 | D-12 | Existing prototype game | Keep `oscar-geo-quest.html` as a separate demo; import its ~50 questions as drafts for expert review | Reuse vs discard |
 | D-13 | UI languages | English only in MVP; schema supports Hindi later | Scope |

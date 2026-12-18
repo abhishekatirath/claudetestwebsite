@@ -6,6 +6,7 @@ import {
   Flag,
   FolderTree,
   Gauge,
+  Globe2,
   LayoutDashboard,
   ListChecks,
   Map,
@@ -33,10 +34,11 @@ export const DEFAULT_SUBJECT = 'geotechnical-engineering'
 
 export const studentNav: NavItem[] = [
   { to: '/app', label: 'Dashboard', icon: LayoutDashboard, mobile: true, end: true },
-  { to: `/app/map/${DEFAULT_SUBJECT}`, label: 'Learn', icon: Map, mobile: true },
+  { to: '/app/world', label: 'World', icon: Globe2, mobile: true },
+  { to: `/app/map/${DEFAULT_SUBJECT}`, label: 'Learn', icon: Map },
   { to: '/app/missions', label: 'Daily Missions', icon: ListChecks, mobile: true },
-  { to: '/app/mistakes', label: 'Mistake Library', icon: Skull, mobile: true },
-  { to: '/app/tests', label: 'Tests', icon: ClipboardCheck },
+  { to: '/app/mistakes', label: 'Mistake Library', icon: Skull },
+  { to: '/app/tests', label: 'Tests', icon: ClipboardCheck, mobile: true },
   { to: '/app/achievements', label: 'Achievements', icon: Award },
   { to: '/app/leaderboards', label: 'Leaderboards', icon: Trophy },
   { to: '/app/profile', label: 'Profile', icon: User, mobile: true },

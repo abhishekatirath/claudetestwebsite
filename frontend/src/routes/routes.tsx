@@ -8,6 +8,10 @@ import { DashboardPage } from '@/features/dashboard/DashboardPage'
 import { DesignSystemPage } from '@/features/design/DesignSystemPage'
 import { SubjectMapPage } from '@/features/learn/SubjectMapPage'
 import { TopicPage } from '@/features/learn/TopicPage'
+import { TestsPage } from '@/features/tests/TestsPage'
+import { MissionsPage } from '@/features/game/MissionsPage'
+import { AchievementsPage } from '@/features/game/AchievementsPage'
+import { WorldRoute } from '@/features/world/WorldRoute'
 import { ExamStep, LevelStep, OnboardingIndex } from '@/features/onboarding/OnboardingPages'
 import { ProfilePage } from '@/features/profile/ProfilePage'
 import { HomePage } from '@/features/marketing/HomePage'
@@ -60,18 +64,29 @@ export const routes: RouteObject[] = [
       { index: true, element: <DashboardPage /> },
       { path: 'map/:subjectSlug', element: <SubjectMapPage /> },
       { path: 'topics/:topicId', element: <TopicPage /> },
-      { path: 'lessons/:lessonId', element: soon('Lesson', 'Structured lesson with formulas and checks.', 22) },
-      { path: 'practice/:topicId', element: soon('Practice', 'One question at a time with explanations.', 23) },
-      { path: 'tests', element: soon('Tests', 'Topic tests, sectional tests and mock tests.', 37) },
-      { path: 'attempts/:attemptId', element: soon('Timed test', 'GATE-style test interface.', 27) },
-      { path: 'attempts/:attemptId/result', element: soon('Test result', 'Score, accuracy and solutions.', 29) },
-      { path: 'missions', element: soon('Daily Missions', 'Missions chosen from your weak topics and revisions.', 36) },
+      { path: 'world', element: <WorldRoute /> },
+      // Pages that render formulas load the Markdown/KaTeX code on demand.
+      { path: 'lessons/:lessonId', lazy: async () => ({ Component: (await import('@/features/learn/LessonPage')).LessonPage }) },
+      { path: 'practice/:topicId', lazy: async () => ({ Component: (await import('@/features/practice/PracticePage')).PracticePage }) },
+      { path: 'tests', element: <TestsPage /> },
+      { path: 'attempts/:attemptId/result', lazy: async () => ({ Component: (await import('@/features/tests/ResultPage')).ResultPage }) },
+      { path: 'missions', element: <MissionsPage /> },
       { path: 'mistakes', element: soon('Mistake Library', 'Defeat each mistake by solving follow-up questions.', 42) },
-      { path: 'achievements', element: soon('Achievements', 'Badges and milestones you have earned.', 32) },
+      { path: 'achievements', element: <AchievementsPage /> },
       { path: 'leaderboards', element: soon('Leaderboards', 'Weekly accuracy, improvement and consistency rankings.', 70) },
       { path: 'profile', element: <ProfilePage /> },
       { path: '*', element: <NotFoundPage /> },
     ],
+  },
+  {
+    // The timed test runs full screen, without the app navigation.
+    path: '/app/attempts/:attemptId',
+    element: (
+      <RequireAuth requireOnboarding>
+        <Outlet />
+      </RequireAuth>
+    ),
+    children: [{ index: true, lazy: async () => ({ Component: (await import('@/features/tests/AttemptPage')).AttemptPage }) }],
   },
   {
     path: '/admin',

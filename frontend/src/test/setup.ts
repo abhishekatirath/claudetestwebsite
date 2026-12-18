@@ -8,3 +8,6 @@ afterEach(() => {
   vi.restoreAllMocks()
   setSession(null)
 })
+
+// jsdom has no WebGL; make that explicit (and quiet) so the 3D world falls back to its list view.
+HTMLCanvasElement.prototype.getContext = (() => null) as unknown as HTMLCanvasElement['getContext']

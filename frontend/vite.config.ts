@@ -20,6 +20,11 @@ export default defineConfig(({ mode }) => {
     resolve: {
       alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
     },
+    build: {
+      // The 3D world chunk (three.js, ~250 kB gzipped) is only downloaded
+      // when a student opens the world, so it may be larger than the rest.
+      chunkSizeWarningLimit: 1000,
+    },
     server: {
       port: 5173,
       proxy: {

@@ -1,14 +1,16 @@
-import { BookOpen, ChevronLeft, Clock, Lock, PenLine } from 'lucide-react'
+import { BookOpen, ChevronLeft, Clock, Lock, PenLine, Timer } from 'lucide-react'
 import { Link, useParams } from 'react-router'
 import { PageContainer, PageHeader } from '@/components/layout/PageHeader'
-import { Alert, Badge, buttonClasses, Card, CardBody, CardHeader, EmptyState, ProgressBar, Skeleton } from '@/components/ui'
+import { Alert, Badge, Button, buttonClasses, Card, CardBody, CardHeader, EmptyState, ProgressBar, Skeleton } from '@/components/ui'
 import { ApiError } from '@/lib/api/client'
 import { useTopic } from '@/lib/api/hooks'
+import { useStartTest } from '@/features/tests/useStartTest'
 
 /** Day 20: one topic with its objectives, lessons and practice. */
 export function TopicPage() {
   const { topicId } = useParams()
   const topic = useTopic(topicId)
+  const startTest = useStartTest()
 
   if (topic.isPending) {
     return (
@@ -128,9 +130,24 @@ export function TopicPage() {
                   {locked && <Lock className="h-4 w-4" aria-hidden="true" />} Practice not open yet
                 </span>
               ) : (
-                <Link to={`/app/practice/${t.id}`} className={buttonClasses('primary', 'md', 'mt-4 w-full')}>
-                  Start practice
-                </Link>
+                <>
+                  <Link to={`/app/practice/${t.id}`} className={buttonClasses('primary', 'md', 'mt-4 w-full')}>
+                    Start practice
+                  </Link>
+                  <Button
+                    variant="secondary"
+                    className="mt-2 w-full"
+                    loading={startTest.isPending}
+                    onClick={() => startTest.mutate({ topicId: t.id })}
+                  >
+                    <Timer className="h-4 w-4" aria-hidden="true" /> Take a timed topic test
+                  </Button>
+                  {startTest.error && (
+                    <p role="alert" className="mt-2 text-sm text-danger-700">
+                      {startTest.error.message}
+                    </p>
+                  )}
+                </>
               )}
               <p className="mt-3">
                 <Badge tone="warning">Practice questions are original and not official GATE questions</Badge>

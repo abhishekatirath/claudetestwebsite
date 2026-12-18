@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Engineering Quest API
-  version: 0.3.0
+  version: 0.4.0
   description: >
     REST API for Engineering Quest. Endpoints are added day by day; see
     docs/02-system-architecture.md for the planned outline.
@@ -384,6 +384,36 @@ paths:
       security: [{ bearer: [] }]
       responses:
         "200": { description: "lesson", content: { application/json: { schema: { type: object } } } }
+  /api/v1/lessons/{id}/start:
+    post: { summary: Start a lesson (idempotent), tags: [learning], security: [{ bearer: [] }], responses: { "200": { description: lesson state }, "403": { description: chapter_locked } } }
+  /api/v1/lessons/{id}/complete:
+    post: { summary: Complete a lesson after its minimum reading time (XP once), tags: [learning], security: [{ bearer: [] }], responses: { "200": { description: lesson state with progress outcome }, "409": { description: lesson_not_started or lesson_too_quick } } }
+  /api/v1/practice/topics/{topicId}/next:
+    get: { summary: Next adaptive practice question (no answer key), tags: [learning], security: [{ bearer: [] }], responses: { "200": { description: "question (or null), reason adaptive|review|none, studentRating" }, "403": { description: chapter_locked } } }
+  /api/v1/practice/answers:
+    post: { summary: "Check a practice answer on the server: {questionId, topicId?, answer: {optionIds|value}, timeSpentMs}", tags: [learning], security: [{ bearer: [] }], responses: { "200": { description: "isCorrect, correct answer, explanation, progress outcome" }, "422": { description: invalid answer for the question type } } }
+  /api/v1/topics/{topicId}/tests:
+    post: { summary: Start or resume a timed topic test, tags: [tests], security: [{ bearer: [] }], responses: { "201": { description: new attempt }, "200": { description: resumed attempt }, "409": { description: no_questions } } }
+  /api/v1/chapters/{chapterId}/boss:
+    post: { summary: Start or resume a region boss challenge (pass at 60%), tags: [tests], security: [{ bearer: [] }], responses: { "201": { description: new attempt }, "200": { description: resumed attempt } } }
+  /api/v1/attempts/{id}:
+    get: { summary: An attempt with its questions and saved answers (no answer key); submits automatically after the deadline, tags: [tests], security: [{ bearer: [] }], responses: { "200": { description: attempt } } }
+  /api/v1/attempts/{id}/answers/{questionId}:
+    put: { summary: "Autosave one answer: {answer|null, markedForReview, timeSpentMs}", tags: [tests], security: [{ bearer: [] }], responses: { "200": { description: saved }, "409": { description: attempt_closed } } }
+  /api/v1/attempts/{id}/submit:
+    post: { summary: Submit and score with the exam's rule, tags: [tests], security: [{ bearer: [] }], responses: { "200": { description: result with progress outcome }, "409": { description: attempt_closed } } }
+  /api/v1/attempts/{id}/result:
+    get: { summary: Score, counts and question review with explanations, tags: [tests], security: [{ bearer: [] }], responses: { "200": { description: result }, "409": { description: attempt_in_progress } } }
+  /api/v1/me/xp:
+    get: { summary: Recent XP ledger entries (read-only), tags: [progress], security: [{ bearer: [] }], responses: { "200": { description: items } } }
+  /api/v1/me/badges:
+    get: { summary: All badges with earned state, tags: [progress], security: [{ bearer: [] }], responses: { "200": { description: items } } }
+  /api/v1/me/missions:
+    get: { summary: "Today's missions (student's time zone)", tags: [progress], security: [{ bearer: [] }], responses: { "200": { description: date and items } } }
+  /api/v1/me/stats:
+    get: { summary: "Per-topic performance, mastery, rating and revision dates (?subject=slug)", tags: [progress], security: [{ bearer: [] }], responses: { "200": { description: stats } } }
+  /api/v1/me/bosses:
+    get: { summary: Regions whose boss the student has defeated, tags: [progress], security: [{ bearer: [] }], responses: { "200": { description: items } } }
 components:
   securitySchemes:
     bearer: { type: http, scheme: bearer, bearerFormat: JWT }

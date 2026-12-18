@@ -1,0 +1,11 @@
+{
+  "name": "engineering-quest-e2e",
+  "private": true,
+  "description": "Day 30: end-to-end browser test of the learning flow (needs the API, the web app and demo content running).",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1"
+  }
+}

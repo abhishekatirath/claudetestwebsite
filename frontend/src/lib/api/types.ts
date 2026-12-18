@@ -117,3 +117,159 @@ export type TopicDetail = {
 }
 
 export type List<T> = { items: T[] }
+
+// ---- Days 22-41: lessons, practice, tests and game progress ----
+
+export type QuestionType = 'mcq_single' | 'mcq_multi' | 'numeric'
+
+export type StudentOption = { id: string; label: string; bodyMd: string }
+
+/** A question as a student sees it before answering (no answer key). */
+export type StudentQuestion = {
+  id: string
+  type: QuestionType
+  stemMd: string
+  options: StudentOption[]
+  units: string | null
+  marksHint: number | null
+  difficulty: number
+  topicIds: string[]
+  isOfficialPyq: boolean
+  version: number
+}
+
+export type AnswerInput = { optionIds?: string[]; value?: number }
+
+export type Badge = { code: string; name: string; description: string; awardedAt: string }
+
+/** What an action earned (XP, level, badges, missions, mastery). */
+export type Outcome = {
+  xpAwarded: number
+  totalXp: number
+  level: number
+  levelUp: boolean
+  newBadges: Badge[]
+  missionsCompleted: string[]
+  streak: number
+  mastery?: number
+  topicMastered?: boolean
+}
+
+export type Reveal = {
+  correctOptionIds?: string[]
+  numericMin?: number
+  numericMax?: number
+  units?: string | null
+  explanationMd: string
+}
+
+export type NextQuestion = { question: StudentQuestion | null; reason: 'adaptive' | 'review' | 'none'; studentRating: number }
+
+export type AnswerResult = Reveal & { isCorrect: boolean; progress: Outcome }
+
+export type Lesson = {
+  id: string
+  topicId: string
+  slug: string
+  title: string
+  bodyMd: string
+  learningLevel: string
+  difficulty: number
+  learningObjective: string
+  estMinutes: number
+  minReadSeconds: number
+  sortOrder: number
+  version: number
+  publishedAt: string | null
+}
+
+export type LessonState = {
+  lesson: Lesson
+  startedAt: string
+  completedAt: string | null
+  canCompleteAt: string
+  minReadSeconds: number
+  progress?: Outcome
+}
+
+export type AttemptQuestion = {
+  number: number
+  question: StudentQuestion
+  marks: number
+  answer: AnswerInput | null
+  markedForReview: boolean
+}
+
+export type AttemptStatus = 'in_progress' | 'submitted' | 'expired'
+
+export type Attempt = {
+  id: string
+  kind: 'topic' | 'boss'
+  title: string
+  status: AttemptStatus
+  startedAt: string
+  deadlineAt: string | null
+  submittedAt: string | null
+  serverNow: string
+  topicId: string | null
+  chapterId: string | null
+  passFraction: number | null
+  questions: AttemptQuestion[]
+}
+
+export type ResultQuestion = AttemptQuestion & Reveal & { isCorrect: boolean | null; marksAwarded: number }
+
+export type TestResult = {
+  attemptId: string
+  title: string
+  kind: 'topic' | 'boss'
+  status: AttemptStatus
+  score: number
+  maxScore: number
+  correct: number
+  wrong: number
+  unanswered: number
+  timeTakenSec: number
+  passed: boolean | null
+  chapterId: string | null
+  topicId: string | null
+  questions: ResultQuestion[]
+  progress?: Outcome
+  submittedAt: string | null
+}
+
+export type Mission = { code: string; title: string; target: number; progress: number; xpReward: number; completed: boolean }
+
+export type BadgeView = {
+  code: string
+  name: string
+  description: string
+  earned: boolean
+  awardedAt: string | null
+  criteria: Record<string, number>
+}
+
+export type XPEntry = { rule: string; amount: number; sourceType: string; createdAt: string }
+
+export type TopicStat = {
+  topicId: string
+  name: string
+  attempts: number
+  correct: number
+  accuracy: number
+  mastery: number
+  avgTimeRatio: number
+  rating: number
+  lastPractisedAt: string | null
+  masteredAt: string | null
+  revisionDue: string | null
+}
+
+export type Stats = {
+  topics: TopicStat[]
+  attempts: number
+  correct: number
+  revisionDue: { topicId: string; name: string; dueOn: string; mastery: number }[]
+}
+
+export type BossDefeat = { chapterId: string; defeatedAt: string }
