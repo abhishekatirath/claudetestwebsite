@@ -1,0 +1,17 @@
+@import 'tailwindcss';
+
+/* Temporary tokens; the full design system arrives on Day 7. */
+@theme {
+  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --color-brand-600: #1f5fa8;
+  --color-brand-700: #184b86;
+  --color-accent-500: #e07a2e;
+}
+
+html {
+  color-scheme: light;
+}
+
+body {
+  @apply bg-slate-50 text-slate-900 antialiased;
+}

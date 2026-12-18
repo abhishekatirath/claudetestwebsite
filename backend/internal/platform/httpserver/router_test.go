@@ -56,13 +56,15 @@ func TestLiveness(t *testing.T) {
 }
 
 func TestReadinessOK(t *testing.T) {
-	rec, body := do(t, newTestRouter(fakePinger{}, nil), http.MethodGet, "/readyz")
-	if rec.Code != http.StatusOK {
-		t.Fatalf("status = %d, want 200", rec.Code)
-	}
-	checks := body["checks"].(map[string]any)
-	if checks["database"] != "ok" {
-		t.Errorf("database check = %v", checks["database"])
+	for _, path := range []string{"/readyz", "/api/v1/ready"} {
+		rec, body := do(t, newTestRouter(fakePinger{}, nil), http.MethodGet, path)
+		if rec.Code != http.StatusOK {
+			t.Fatalf("%s status = %d, want 200", path, rec.Code)
+		}
+		checks := body["checks"].(map[string]any)
+		if checks["database"] != "ok" {
+			t.Errorf("%s database check = %v", path, checks["database"])
+		}
 	}
 }
 

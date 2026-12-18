@@ -49,6 +49,7 @@ func NewRouter(d Deps) http.Handler {
 	// Versioned public API. Feature modules mount their routes here from Day 9.
 	r.Route("/api/v1", func(api chi.Router) {
 		api.Get("/health", liveness(d.Build, d.Now))
+		api.Get("/ready", readiness(d.Build, d.DB, d.Log, d.Now))
 	})
 
 	r.NotFound(func(w http.ResponseWriter, r *http.Request) {

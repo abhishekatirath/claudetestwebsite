@@ -9,7 +9,7 @@ question formats.
 
 ## Status
 
-Day 5 of 90 complete: Go API server with health checks running; frontend next. See
+Day 6 of 90 complete: Go API and React web app connected; design system next. See
 [PROJECT_PROGRESS.md](PROJECT_PROGRESS.md).
 
 ## Documents
@@ -62,7 +62,7 @@ Docker needs CPU virtualization (Intel VT-x / AMD SVM) enabled in BIOS and WSL i
 
 4. Run the API: `cd backend` then `go run ./cmd/api`, and open http://localhost:8080/readyz. See [backend/README.md](backend/README.md).
 
-The web app arrives on Day 6.
+5. Run the web app: `cd frontend`, `npm install` (first time), `npm run dev`, open http://localhost:5173. See [frontend/README.md](frontend/README.md).
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for branch and commit rules.
 

@@ -1,10 +1,21 @@
 # PROJECT_PROGRESS — Engineering Quest
 
-**Days complete: 5 of 90 · Days remaining: 85** · Current: Day 5 done, waiting for approval to start Day 6.
+**Days complete: 6 of 90 · Days remaining: 84** · Current: Day 6 done, waiting for approval to start Day 7.
 
 Status key: ✅ done · ⏳ in progress · ⬜ not started · ⚠️ blocked
 
 ## Day log
+
+### Day 6 — Create React frontend and API connection ✅
+
+- `frontend/`: React 19 + TypeScript (strict) + Vite + Tailwind CSS 4, React Router 7, TanStack Query 5. `@/` import alias.
+- Typed API client (`src/lib/api/client.ts`): JSON, cookies included, `ApiError` with server error code, clear network-error message.
+- Pages: placeholder home, **System status** page (API online? database connected? version/env, auto-refresh every 15 s, retry button), 404 page.
+- Vite dev server proxies `/api` to the Go API on `API_PORT` from the root `.env` (no CORS needed in dev). `.env.example`: `VITE_API_BASE_URL=/api/v1`.
+- Backend: added `GET /api/v1/ready` (readiness under the versioned API) + test; OpenAPI updated.
+- `.github/workflows/frontend.yml`: lint (0 warnings), type check, tests, build.
+- Tests: 9 frontend tests (API client, 503 handling, network error, status page states and retry, routing) and all backend tests pass. Live check: status page through the Vite proxy shows API Online and Database Connected.
+- Next: Day 7, establish design system and navigation.
 
 ### Day 5 — Create Go backend and health-check endpoint ✅
 
@@ -66,7 +77,7 @@ Status key: ✅ done · ⏳ in progress · ⬜ not started · ⚠️ blocked
 | 3 | Create GitHub repository and project structure | ✅ |
 | 4 | Install and configure Go, Node, PostgreSQL and tools | ✅ |
 | 5 | Create Go backend and health-check endpoint | ✅ |
-| 6 | Create React frontend and API connection | ⬜ |
+| 6 | Create React frontend and API connection | ✅ |
 | 7 | Establish design system and navigation | ⬜ |
 
 ### Days 8–14: Database and backend
