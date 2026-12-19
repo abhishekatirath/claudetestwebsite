@@ -155,6 +155,69 @@ func Seed(ctx context.Context, tx pgx.Tx) (lessons, qs int, err error) {
 	return lessons, qs, nil
 }
 
+type card struct{ kind, title, front, back string }
+
+// cards are placeholder revision cards (Day 88), not exam content.
+var cards = []card{
+	{"formula", "[DEMO] Area of a rectangle", "What is the area of a rectangle with sides $a$ and $b$?", "$A = a \\times b$ (demo card, not real content)."},
+	{"concept", "[DEMO] Even numbers", "What makes a number even?", "It can be divided by 2 with nothing left over (demo card)."},
+	{"definition", "[DEMO] Perimeter", "Define perimeter.", "The total distance around the outside of a shape (demo card)."},
+}
+
+type interviewQ struct {
+	question, answer string
+	points           []string
+}
+
+// interviews are general, non-technical placeholder questions so the
+// Interview Hall can be tried. Real ones need expert-reviewed answers.
+var interviews = []interviewQ{
+	{"**[DEMO]** Tell us about yourself in one minute.",
+		"[DEMO model answer] Start with your education, mention one project you are proud of, and finish with why you want this role.",
+		[]string{"Education first", "One concrete project", "Why this role"}},
+	{"**[DEMO]** Why do you want to work in the public sector?",
+		"[DEMO model answer] Give a personal reason, link it to the kind of work the organisation does, and stay positive.",
+		[]string{"Personal reason", "Link to the organisation", "Positive tone"}},
+}
+
+// SeedExtras adds demo revision cards to every demo topic and demo
+// Interview Hall questions (Day 88), so daily missions such as "Review 3
+// revision cards" and "Practise an interview question" can be tried. Run it
+// after Seed; Remove deletes these too.
+func SeedExtras(ctx context.Context, tx pgx.Tx) (cardsAdded, interviewsAdded int, err error) {
+	var source string
+	if err := tx.QueryRow(ctx, `SELECT id FROM sources WHERE name = $1`, SourceName).Scan(&source); err != nil {
+		return 0, 0, fmt.Errorf("run Seed first: %w", err)
+	}
+	rows, err := tx.Query(ctx, `SELECT DISTINCT topic_id FROM lessons WHERE source_id = $1`, source)
+	if err != nil {
+		return 0, 0, err
+	}
+	topics, err := pgx.CollectRows(rows, pgx.RowTo[string])
+	if err != nil {
+		return 0, 0, err
+	}
+	for _, t := range topics {
+		for _, c := range cards {
+			if _, err := tx.Exec(ctx, `
+				INSERT INTO revision_cards (topic_id, kind, title, front_md, back_md, source_id, review_status, published_at)
+				VALUES ($1, $2, $3, $4, $5, $6, 'published', now())`, t, c.kind, c.title, c.front, c.back, source); err != nil {
+				return 0, 0, err
+			}
+			cardsAdded++
+		}
+	}
+	for _, q := range interviews {
+		if _, err := tx.Exec(ctx, `
+			INSERT INTO interview_questions (role, difficulty, question_md, model_answer_md, key_points, review_status, published_at)
+			VALUES ('general', 1, $1, $2, $3, 'published', now())`, q.question, q.answer, q.points); err != nil {
+			return 0, 0, err
+		}
+		interviewsAdded++
+	}
+	return cardsAdded, interviewsAdded, nil
+}
+
 func marks(difficulty int) float64 {
 	if difficulty >= 3 {
 		return 2
@@ -164,7 +227,15 @@ func marks(difficulty int) float64 {
 
 // Remove deletes all demo content and everything that refers to it.
 func Remove(ctx context.Context, tx pgx.Tx) error {
+	// Demo interview questions have no source column; they are found by label.
+	if _, err := tx.Exec(ctx, `DELETE FROM interview_attempts WHERE question_id IN (SELECT id FROM interview_questions WHERE question_md LIKE '**[DEMO]**%')`); err != nil {
+		return err
+	}
+	if _, err := tx.Exec(ctx, `DELETE FROM interview_questions WHERE question_md LIKE '**[DEMO]**%'`); err != nil {
+		return err
+	}
 	stmts := []string{
+		`DELETE FROM revision_cards WHERE source_id IN (SELECT id FROM sources WHERE name = $1)`,
 		`DELETE FROM mistake_records WHERE question_id IN (SELECT q.id FROM questions q JOIN sources s ON s.id = q.source_id WHERE s.name = $1)`,
 		`DELETE FROM responses WHERE question_id IN (SELECT q.id FROM questions q JOIN sources s ON s.id = q.source_id WHERE s.name = $1)`,
 		`DELETE FROM test_questions WHERE question_id IN (SELECT q.id FROM questions q JOIN sources s ON s.id = q.source_id WHERE s.name = $1)`,

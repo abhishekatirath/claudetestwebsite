@@ -61,7 +61,11 @@ func run(args []string) error {
 		if err != nil {
 			return err
 		}
-		fmt.Printf("Added %d demo lessons and %d demo questions (labelled [DEMO], not real content).\n", l, q)
+		c, iq, err := devseed.SeedExtras(ctx, tx)
+		if err != nil {
+			return err
+		}
+		fmt.Printf("Added %d demo lessons, %d demo questions, %d demo revision cards and %d demo interview questions (labelled [DEMO], not real content).\n", l, q, c, iq)
 		return nil
 	})
 }

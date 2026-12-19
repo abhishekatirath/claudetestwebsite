@@ -54,6 +54,11 @@ func FromEnv() (Config, error) {
 	return parse(os.Getenv)
 }
 
+// Parse reads the configuration through get (used by the release preflight).
+func Parse(get func(string) string) (Config, error) {
+	return parse(get)
+}
+
 func parse(get func(string) string) (Config, error) {
 	var errs []error
 

@@ -4,6 +4,7 @@ import { PageContainer, PageHeader } from '@/components/layout/PageHeader'
 import { Alert, buttonClasses, Card, CardBody, ProgressBar, Skeleton } from '@/components/ui'
 import { DEFAULT_SUBJECT } from '@/app/navigation'
 import { useMissions, useProgress } from '@/lib/api/hooks'
+import { missionLink } from './missionLinks'
 
 /** Day 36: today's missions and the study streak. */
 export function MissionsPage() {
@@ -51,6 +52,15 @@ export function MissionsPage() {
                       <p className="mt-1 text-xs text-ink-subtle">
                         {m.completed ? 'Done' : `${m.progress} / ${m.target}`}
                       </p>
+                      {!m.completed && (
+                        <Link
+                          to={missionLink(m.code).to}
+                          className="mt-2 inline-block text-sm font-semibold text-brand-700 underline-offset-2 hover:underline"
+                          aria-label={`${missionLink(m.code).label} for: ${m.title}`}
+                        >
+                          {missionLink(m.code).label}
+                        </Link>
+                      )}
                     </div>
                   </div>
                 </CardBody>

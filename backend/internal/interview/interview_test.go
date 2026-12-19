@@ -57,7 +57,8 @@ func TestInterviewHall(t *testing.T) {
 	}
 	s.must(t, 422, "POST", "/interview/questions/"+id+"/attempts", map[string]any{"confidence": 4})
 	res := s.must(t, 200, "POST", "/interview/questions/"+id+"/attempts", map[string]any{"confidence": 2, "notes": "My notes"})
-	if res.Body["modelAnswerMd"] != "MODEL-ANSWER-SECRET" || res.Body["progress"].(map[string]any)["xpAwarded"].(float64) != 5 {
+	// 5 XP for the practice + 10 XP for the "Practise an interview question" daily mission (Day 88).
+	if res.Body["modelAnswerMd"] != "MODEL-ANSWER-SECRET" || res.Body["progress"].(map[string]any)["xpAwarded"].(float64) != 15 {
 		t.Fatalf("attempt: %s", res.Raw)
 	}
 	// Same question again today: no more XP.

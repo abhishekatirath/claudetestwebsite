@@ -15,7 +15,27 @@ const (
 	EventCorrect = "correct"
 	EventLesson  = "lesson"
 	EventTest    = "test"
+	// Day 88 events.
+	EventCard      = "card"      // a revision card was graded
+	EventMistake   = "mistake"   // a mistake was defeated
+	EventInterview = "interview" // an Interview Hall question was practised
 )
+
+// Available reports whether a mission with this event and target can be
+// finished today, given what the student can do (Day 88). Core events are
+// always available; the others need cards, open mistakes or interview
+// questions to exist.
+func Available(event string, target int, a store.MissionAvailabilityRow) bool {
+	switch event {
+	case EventCard:
+		return int(a.Cards) >= target
+	case EventMistake:
+		return int(a.Mistakes) >= target
+	case EventInterview:
+		return a.Interviews > 0
+	}
+	return true
+}
 
 // Mission is a daily mission as shown to the student.
 type Mission struct {
@@ -50,10 +70,17 @@ func (s *Session) ensureMissions() ([]store.ListUserMissionsRow, error) {
 	if err != nil {
 		return nil, err
 	}
+	avail, err := s.q.MissionAvailability(s.ctx, store.MissionAvailabilityParams{UserID: s.user, Today: s.todayDate()})
+	if err != nil {
+		return nil, err
+	}
 	for _, t := range tpls {
 		var p missionParams
 		if err := json.Unmarshal(t.Params, &p); err != nil {
 			return nil, fmt.Errorf("mission %s params: %w", t.Code, err)
+		}
+		if !Available(p.Event, max(1, p.Count), avail) {
+			continue
 		}
 		target, _ := json.Marshal(counter{Count: max(1, p.Count)})
 		if err := s.q.InsertUserMission(s.ctx, store.InsertUserMissionParams{

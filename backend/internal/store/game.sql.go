@@ -675,6 +675,41 @@ func (q *Queries) LockUserProgress(ctx context.Context, userID uuid.UUID) (UserP
 	return i, err
 }
 
+const missionAvailability = `-- name: MissionAvailability :one
+SELECT
+  -- Same rule as the revision screen (ListDueCards): due cards, plus new
+  -- cards from topics the student has practised or read.
+  (SELECT count(*) FROM revision_cards c
+     LEFT JOIN user_card_states s ON s.card_id = c.id AND s.user_id = $1
+     WHERE c.review_status = 'published'
+       AND (s.due_on <= $2::date
+            OR (s.card_id IS NULL AND (
+                EXISTS (SELECT 1 FROM topic_mastery tm WHERE tm.user_id = $1 AND tm.topic_id = c.topic_id)
+             OR EXISTS (SELECT 1 FROM lesson_progress lp JOIN lessons l ON l.id = lp.lesson_id
+                        WHERE lp.user_id = $1 AND l.topic_id = c.topic_id)))))::int AS cards,
+  (SELECT count(*) FROM mistake_records m WHERE m.user_id = $1 AND m.status <> 'defeated')::int AS mistakes,
+  (SELECT count(*) FROM interview_questions i WHERE i.review_status = 'published')::int AS interviews
+`
+
+type MissionAvailabilityParams struct {
+	UserID uuid.UUID
+	Today  pgtype.Date
+}
+
+type MissionAvailabilityRow struct {
+	Cards      int32
+	Mistakes   int32
+	Interviews int32
+}
+
+// Day 88: what a student can do today, so missions they cannot finish are skipped.
+func (q *Queries) MissionAvailability(ctx context.Context, arg MissionAvailabilityParams) (MissionAvailabilityRow, error) {
+	row := q.db.QueryRow(ctx, missionAvailability, arg.UserID, arg.Today)
+	var i MissionAvailabilityRow
+	err := row.Scan(&i.Cards, &i.Mistakes, &i.Interviews)
+	return i, err
+}
+
 const recordActivityDay = `-- name: RecordActivityDay :exec
 INSERT INTO user_activity_days (user_id, day) VALUES ($1, $2) ON CONFLICT DO NOTHING
 `

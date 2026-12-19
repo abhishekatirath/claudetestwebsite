@@ -146,3 +146,19 @@ FROM revision_schedules rs JOIN topics t ON t.id = rs.topic_id
 LEFT JOIN topic_mastery tm ON tm.user_id = rs.user_id AND tm.topic_id = rs.topic_id
 WHERE rs.user_id = $1 AND rs.due_on <= $2
 ORDER BY rs.due_on, t.name LIMIT 20;
+
+-- name: MissionAvailability :one
+-- Day 88: what a student can do today, so missions they cannot finish are skipped.
+SELECT
+  -- Same rule as the revision screen (ListDueCards): due cards, plus new
+  -- cards from topics the student has practised or read.
+  (SELECT count(*) FROM revision_cards c
+     LEFT JOIN user_card_states s ON s.card_id = c.id AND s.user_id = sqlc.arg('user_id')
+     WHERE c.review_status = 'published'
+       AND (s.due_on <= sqlc.arg('today')::date
+            OR (s.card_id IS NULL AND (
+                EXISTS (SELECT 1 FROM topic_mastery tm WHERE tm.user_id = sqlc.arg('user_id') AND tm.topic_id = c.topic_id)
+             OR EXISTS (SELECT 1 FROM lesson_progress lp JOIN lessons l ON l.id = lp.lesson_id
+                        WHERE lp.user_id = sqlc.arg('user_id') AND l.topic_id = c.topic_id)))))::int AS cards,
+  (SELECT count(*) FROM mistake_records m WHERE m.user_id = sqlc.arg('user_id') AND m.status <> 'defeated')::int AS mistakes,
+  (SELECT count(*) FROM interview_questions i WHERE i.review_status = 'published')::int AS interviews;

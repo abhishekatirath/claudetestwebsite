@@ -221,6 +221,9 @@ func (h *Handler) attempt(w http.ResponseWriter, r *http.Request) {
 		if err != nil {
 			return err
 		}
+		if err := s.Event(progress.EventInterview, 1); err != nil {
+			return err
+		}
 		// XP once per question per day, so repeating one question does not farm XP.
 		if err := s.XP("interview_practice", "interview", id.String()+":"+s.Today().Format("2006-01-02"), 1, -1); err != nil {
 			return err

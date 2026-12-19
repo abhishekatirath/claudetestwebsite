@@ -434,6 +434,11 @@ func (h *Handler) gradeCard(w http.ResponseWriter, r *http.Request) {
 		if err != nil {
 			return err
 		}
+		// Count the mission before saving the new schedule, so a first review
+		// of the day still sees this card as available.
+		if err := s.Event(progress.EventCard, 1); err != nil {
+			return err
+		}
 		due := s.Today().AddDate(0, 0, next.Interval)
 		var e pgtype.Numeric
 		_ = e.Scan(strconv.FormatFloat(math.Round(next.Ease*100)/100, 'f', 2, 64))

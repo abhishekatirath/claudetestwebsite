@@ -141,6 +141,11 @@ func (h *Handler) answer(w http.ResponseWriter, r *http.Request) {
 		recordID := resp.ID
 		if in.MistakeID != nil {
 			recordID = uuid.Nil // a missed follow-up does not open a second mistake
+			// Create today's missions first, while this mistake still counts
+			// as open, so "Defeat a mistake" can be offered and completed.
+			if _, err := s.Missions(); err != nil {
+				return err
+			}
 			if mp, err = h.followUp(ctx, q, s, me, *in.MistakeID, topic.ID, correct); err != nil {
 				return err
 			}
@@ -252,6 +257,9 @@ func (h *Handler) followUp(ctx context.Context, q *store.Queries, s *progress.Se
 		}
 		if status == "defeated" {
 			if err := s.XP("mistake_defeated", "mistake", m.ID.String(), 1, -1); err != nil {
+				return nil, err
+			}
+			if err := s.Event(progress.EventMistake, 1); err != nil {
 				return nil, err
 			}
 		}

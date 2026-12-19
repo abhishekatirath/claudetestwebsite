@@ -1,10 +1,18 @@
 # PROJECT_PROGRESS — Engineering Quest
 
-**Days complete: 87 of 90 · Days remaining: 3** · Current: Days 42–87 built; items marked ⚠️ wait on a person or account (list below). Next: Days 88–90 when approved.
+**Days complete: 90 of 90 · Days remaining: 0** · Current: build plan finished on Dec 19 2026. Items marked ⚠️ wait on a person or account (list below); the launch itself needs hosting, a domain, reviewed content and a lawyer.
 
 Status key: ✅ done · ⏳ in progress · ⬜ not started · ⚠️ blocked
 
 ## Day log
+
+### Days 88–90 — Demo missions, release checklist, launch plan ✅ / ⚠️
+
+- Day 88: three new daily missions — Review 3 revision cards, Defeat a mistake, Practise an interview question (migration 00011). A mission is only offered on days it can be finished (enough due/new cards, an open mistake, a published interview question). Each unfinished mission links to where it is done. `devseed` now also adds [DEMO] revision cards (3 per topic) and 2 general Interview Hall questions, so every screen and mission can be demonstrated; `devseed remove` deletes them. 10-minute demo walkthrough in `docs/15-demo-and-missions.md`. Screenshot: `screenshots/day88-missions-phone.png`.
+- Day 89: `go run ./cmd/preflight` (also `/app/preflight` in the API image) checks configuration and database before a release: production settings, real secret, https origins, migrations applied, no [DEMO] content, an admin exists, reviewer, syllabus verified, published content, study helper off. Exits 1 on any FAIL. Release checklist with the steps for people: `docs/16-release-checklist.md`.
+- Day 90: `scripts/smoke-test.sh <site>` checks a live site from outside (health, readiness, pages, security headers, https redirect, bad sign-up refused with 4xx, API 404s); passed against the production nginx config locally. Launch plan with pilot and public stages, T-7 / T-1 / launch-day / first-week steps, rollback, announcement draft and success measures: `docs/17-launch-plan.md`.
+- ⚠️ The public launch has not happened: it needs the items in the table below. Buying hosting and the domain is Abhishek's step.
+- Tests: backend all packages pass (new: release preflight, missions, devseed extras; interview XP now includes the mission reward); frontend 76 tests, lint, type check, build; Playwright 4 tests (learning flow + daily missions, desktop and phone).
 
 ### Days 42–87 — Learning tools, staff area, pilot tools, emotions in the world, launch preparation ✅ / ⚠️
 
@@ -30,7 +38,7 @@ Status key: ✅ done · ⏳ in progress · ⬜ not started · ⚠️ blocked
 
 | Who | What |
 |---|---|
-| Abhishek | Choose a host, buy a domain, create the server and off-site backup bucket (docs/09); support email and owner details for the legal pages; a lawyer to review the privacy policy and terms; recruit 15–30 pilot students (docs/12); decide later whether to try a real AI model (docs/13) |
+| Abhishek | Choose a host, buy a domain, create the server and off-site backup bucket (docs/09); support email and owner details for the legal pages; a lawyer to review the privacy policy and terms; recruit 15–30 pilot students (docs/12); decide later whether to try a real AI model (docs/13); on the server run `/app/preflight` and `scripts/smoke-test.sh` (docs/16) and follow the launch plan (docs/17) |
 | Abhilasha | Verify the Geotechnical syllabus outline (D-07); write or review all lessons, questions, cards and interview answers (docs/11); handle student reports during the pilot |
 | Both | Run the pilot and fill the pilot review template, then pick the priority fixes |
 
@@ -311,6 +319,6 @@ Status key: ✅ done · ⏳ in progress · ⬜ not started · ⚠️ blocked
 | 85 | Review infrastructure and backups | ✅ docs/09 + backup scripts |
 | 86 | Add privacy policy and terms | ⚠️ drafts ready; need a lawyer |
 | 87 | Build public landing page | ✅ |
-| 88 | Create demo tests and missions | ⬜ |
-| 89 | Complete release checklist | ⬜ |
-| 90 | Public MVP launch | ⬜ |
+| 88 | Create demo tests and missions | ✅ demo cards + interview questions, 3 new missions, mission links |
+| 89 | Complete release checklist | ✅ preflight command + docs/16 (people's items ⚠️) |
+| 90 | Public MVP launch | ⚠️ launch plan, smoke test ready; waits on hosting, domain, content, lawyer |

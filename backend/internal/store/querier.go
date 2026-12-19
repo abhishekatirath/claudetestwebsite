@@ -208,6 +208,8 @@ type Querier interface {
 	LockUserProgress(ctx context.Context, userID uuid.UUID) (UserProgress, error)
 	LogTutorQuery(ctx context.Context, arg LogTutorQueryParams) error
 	MarkMistakeExplanationViewed(ctx context.Context, arg MarkMistakeExplanationViewedParams) error
+	// Day 88: what a student can do today, so missions they cannot finish are skipped.
+	MissionAvailability(ctx context.Context, arg MissionAvailabilityParams) (MissionAvailabilityRow, error)
 	MissionStats(ctx context.Context, forDate pgtype.Date) (MissionStatsRow, error)
 	MistakeCategoryStats(ctx context.Context, createdAt time.Time) ([]MistakeCategoryStatsRow, error)
 	MistakeCounts(ctx context.Context, userID uuid.UUID) (MistakeCountsRow, error)
